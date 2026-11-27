@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       // The Buffer polyfill bundled with Next.js has no writeBigUInt64LE, which
       // the SDK uses to encode vouchers and PDA seeds.
       "next/dist/compiled/buffer": "./node_modules/buffer",
+      // Anchor's browser bundle requires "fs" in a Node-only helper that the
+      // app never calls.
+      fs: { browser: "./turbopack/empty-module.cjs" },
     },
     rules: {
       // sdk/package.json says "commonjs" (for its own test runner) but the

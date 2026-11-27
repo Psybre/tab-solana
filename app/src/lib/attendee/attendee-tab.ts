@@ -24,6 +24,8 @@ export interface AttendeeTab {
   tab: TabAccount | null;
   /** Whether this phone holds the key that can sign for `tab`. */
   canSign: boolean;
+  /** Past `settle_ts`: no more deposits or payments. */
+  isClosed: boolean;
 }
 
 export async function loadAttendeeTab(
@@ -43,10 +45,12 @@ export async function loadAttendeeTab(
   loadLedger(reader.store, scope);
   const spendKey = loadSpendKey(reader.store, scope);
 
+  const event = decodeEvent(program, scope.event, eventData);
   return {
-    event: decodeEvent(program, scope.event, eventData),
+    event,
     tab,
     canSign: Boolean(tab && spendKey?.publicKey.equals(tab.spendKey)),
+    isClosed: Date.now() / 1000 >= event.settleTs,
   };
 }
 
