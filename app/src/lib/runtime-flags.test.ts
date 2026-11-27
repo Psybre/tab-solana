@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import {
   NO_FLAGS,
   readRuntimeFlags,
   resolveOffline,
   withRuntimeFlags,
-} from "./runtime-flags.ts";
+} from "./runtime-flags";
 
 describe("readRuntimeFlags", () => {
   it("is off when the URL has no flags", () => {

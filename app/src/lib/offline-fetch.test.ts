@@ -1,7 +1,7 @@
 import { Connection } from "@solana/web3.js";
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { createOfflineGuardedFetch, OfflineError } from "./offline-fetch.ts";
+import { describe, it } from "vitest";
+import { createOfflineGuardedFetch, OfflineError } from "./offline-fetch";
 
 function createRecordingFetch() {
   const requested: string[] = [];
