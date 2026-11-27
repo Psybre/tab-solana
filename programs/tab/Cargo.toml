@@ -27,6 +27,13 @@ anchor-lang = "1.2.2"
 # accepted: `Program<Token>` and `Account<TokenAccount>` check that owner, so
 # Token-2022 mints (and their transfer fees) are rejected.
 anchor-spl = "1.2.2"
+# Instructions sysvar and Ed25519 program ID for claim_vouchers. Same versions
+# anchor-lang 1.2.2 already pulls in (no new crates in Cargo.lock).
+solana-instructions-sysvar = "3.0.1"
+solana-sdk-ids = "3.1.0"
+
+[dev-dependencies]
+serde_json = "1"
 
 
 [lints.rust]
