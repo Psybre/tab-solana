@@ -14,6 +14,7 @@ import { availableBalance, signPayment, voucherFor } from "./payments";
 
 const USDC = 1_000_000n;
 const tab = { deposited: 50n * USDC, claimedTotal: 0n };
+const openEvent = { tab, settleTs: 2_000, now: 1_000 };
 
 function setUp() {
   const store = createMemoryStore();
@@ -58,7 +59,7 @@ describe("signPayment", () => {
   it("signs a voucher the SDK verifies against the tab's spend key", () => {
     const { store, scope, spendKey, order } = setUp();
 
-    const voucher = signPayment(store, scope, tab, order(8n * USDC));
+    const voucher = signPayment(store, scope, order(8n * USDC), openEvent);
 
     const [tabAddress] = findTabPda(scope.program, scope.event, scope.owner);
     assert.ok(voucher.tab.equals(tabAddress));
@@ -71,9 +72,9 @@ describe("signPayment", () => {
     const { store, scope, order } = setUp();
     const tacos = Keypair.generate().publicKey;
 
-    signPayment(store, scope, tab, order(8n * USDC, tacos));
-    const second = signPayment(store, scope, tab, order(5n * USDC, tacos));
-    const other = signPayment(store, scope, tab, order(12n * USDC));
+    signPayment(store, scope, order(8n * USDC, tacos), openEvent);
+    const second = signPayment(store, scope, order(5n * USDC, tacos), openEvent);
+    const other = signPayment(store, scope, order(12n * USDC), openEvent);
 
     assert.equal(second.cumulativeAmount, 13n * USDC);
     assert.equal(other.cumulativeAmount, 12n * USDC);
@@ -85,13 +86,24 @@ describe("signPayment", () => {
 
   it("refuses to overspend and leaves the ledger unchanged", () => {
     const { store, scope, order } = setUp();
-    signPayment(store, scope, tab, order(45n * USDC));
+    signPayment(store, scope, order(45n * USDC), openEvent);
 
     assert.throws(
-      () => signPayment(store, scope, tab, order(6n * USDC)),
+      () => signPayment(store, scope, order(6n * USDC), openEvent),
       PayloadError,
     );
     assert.equal(loadLedger(store, scope).size, 1);
+  });
+
+  it("refuses to sign once the event has settled", () => {
+    const { store, scope, order } = setUp();
+    const closed = { ...openEvent, now: openEvent.settleTs };
+
+    assert.throws(
+      () => signPayment(store, scope, order(USDC), closed),
+      /closed/,
+    );
+    assert.equal(loadLedger(store, scope).size, 0);
   });
 
   it("refuses an order from another event", () => {
@@ -99,7 +111,7 @@ describe("signPayment", () => {
     const foreign = { ...order(USDC), event: Keypair.generate().publicKey };
 
     assert.throws(
-      () => signPayment(store, scope, tab, foreign),
+      () => signPayment(store, scope, foreign, openEvent),
       /different event/,
     );
   });
@@ -114,7 +126,7 @@ describe("signPayment", () => {
     };
 
     assert.throws(
-      () => signPayment(readOnly, scope, tab, order(USDC)),
+      () => signPayment(readOnly, scope, order(USDC), openEvent),
       /quota exceeded/,
     );
   });
@@ -122,7 +134,8 @@ describe("signPayment", () => {
   it("can show the same voucher again without charging again", () => {
     const { store, scope, order } = setUp();
     const stall = Keypair.generate().publicKey;
-    const voucher = signPayment(store, scope, tab, order(8n * USDC, stall));
+    const paid = order(8n * USDC, stall);
+    const voucher = signPayment(store, scope, paid, openEvent);
 
     const saved = loadLedger(store, scope).get(stall.toBase58());
 

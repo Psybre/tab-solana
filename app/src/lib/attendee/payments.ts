@@ -44,10 +44,25 @@ export function availableBalance(
   return tab.deposited > committed ? tab.deposited - committed : 0n;
 }
 
+/** What limits a new payment, besides the order itself. */
+export interface SpendingContext {
+  tab: TabTotals;
+  /** The event's `settle_ts`; stalls cannot claim from then on. */
+  settleTs: number;
+  /** Current time in Unix seconds. */
+  now: number;
+}
+
 export function assertOrderPayable(
   order: OrderPayload,
-  context: { event: PublicKey; available: bigint },
+  context: Omit<SpendingContext, "tab"> & {
+    event: PublicKey;
+    available: bigint;
+  },
 ): void {
+  if (context.now >= context.settleTs) {
+    throw new PayloadError("This event has closed: payments are over.");
+  }
   if (!order.event.equals(context.event)) {
     throw new PayloadError("This order belongs to a different event.");
   }
@@ -80,8 +95,8 @@ export function voucherFor(
 export function signPayment(
   store: KeyValueStore,
   scope: TabScope,
-  tab: TabTotals,
   order: OrderPayload,
+  { tab, settleTs, now }: SpendingContext,
 ): VoucherPayload {
   const spendKey = loadSpendKey(store, scope);
   if (!spendKey) {
@@ -92,6 +107,8 @@ export function signPayment(
   assertOrderPayable(order, {
     event: scope.event,
     available: availableBalance(tab, ledger),
+    settleTs,
+    now,
   });
 
   const previous =
