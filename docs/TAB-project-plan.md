@@ -1,6 +1,6 @@
 # TAB — Project plan (Dev3pack 2026)
 
-Nov 27, 2026 · @Esteban
+Nov 27, 2026 · @Psybre
 
 ## Context and goal
 
