@@ -136,6 +136,10 @@ pub fn handle_claim_vouchers<'info>(
         )
         .map_err(|_| TabError::InvalidTab)?;
         require_keys_eq!(expected_tab, *tab_info.key, TabError::InvalidTab);
+        // Defense in depth: claims close at settle_ts and refunds open at settle_ts,
+        // so a refunded tab can never be claimed. Keep it explicit anyway: if the two
+        // windows ever overlapped, the vault would be paid out twice.
+        require!(!tab.refunded, TabError::AlreadyRefunded);
 
         let sig = &signatures[i];
         // Check 3: signed by this tab's spend key.

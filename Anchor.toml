@@ -7,8 +7,9 @@ solana_version = "4.1.2"
 resolution = true
 skip-lint = false
 
-# Placeholder program ID generated at bootstrap (T00). T05 replaces it with the
-# devnet deploy ID and updates declare_id!, .env.example and sdk/idl/tab.json.
+# Program ID of TAB. Its keypair (target/deploy/tab-keypair.json, git-ignored; a
+# backup lives in keys/) is the one used for the devnet deploy (T05), so the ID
+# is final. The same ID is in declare_id!, .env.example and sdk/idl/tab.json.
 [programs.localnet]
 tab = "DCBHdiSrF1nxZS84hFKG4J5MVb6X7Hp5WoYev9skMQZV"
 

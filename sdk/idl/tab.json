@@ -1,0 +1,847 @@
+{
+  "address": "DCBHdiSrF1nxZS84hFKG4J5MVb6X7Hp5WoYev9skMQZV",
+  "metadata": {
+    "name": "tab",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "TAB: custody-free prepaid payments for events"
+  },
+  "instructions": [
+    {
+      "name": "claim_vouchers",
+      "discriminator": [
+        28,
+        143,
+        111,
+        53,
+        119,
+        92,
+        10,
+        82
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "docs": [
+            "The stall wallet. Signs, and pays rent for new StallClaim accounts."
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stall"
+          ]
+        },
+        {
+          "name": "event",
+          "relations": [
+            "stall"
+          ]
+        },
+        {
+          "name": "stall",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  108,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "event"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "stall_token",
+          "docs": [
+            "Receives `pay - fee`. Must belong to the stall wallet."
+          ],
+          "writable": true
+        },
+        {
+          "name": "organizer_token",
+          "docs": [
+            "Receives the festival fee. Must belong to the event organizer."
+          ],
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "docs": [
+            "through `load_*_checked`, which re-check the address."
+          ],
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "entries",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ClaimEntry"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_event",
+      "discriminator": [
+        49,
+        219,
+        29,
+        203,
+        22,
+        98,
+        100,
+        87
+      ],
+      "accounts": [
+        {
+          "name": "organizer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "event",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  118,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "organizer"
+              },
+              {
+                "kind": "arg",
+                "path": "event_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "Holds every deposit. Its authority is the Event PDA, so only this",
+            "program can move funds out of it."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "event"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "event_id",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u16"
+        },
+        {
+          "name": "end_ts",
+          "type": "i64"
+        },
+        {
+          "name": "settle_ts",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "open_tab",
+      "discriminator": [
+        76,
+        59,
+        11,
+        59,
+        218,
+        58,
+        30,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the rent of the Tab account. It may be the same account as `owner`,",
+            "or a sponsor so an attendee with 0 SOL can still open a tab."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The attendee wallet. Signs once; the deposit comes from its token account."
+          ],
+          "signer": true
+        },
+        {
+          "name": "event"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "owner_token",
+          "writable": true
+        },
+        {
+          "name": "tab",
+          "docs": [
+            "One tab per (event, owner): a second `open_tab` fails because the PDA exists."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "event"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "spend_key",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "refund",
+      "discriminator": [
+        2,
+        96,
+        183,
+        251,
+        63,
+        208,
+        46,
+        46
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone can trigger the refund; the money always goes to the tab owner."
+          ],
+          "signer": true
+        },
+        {
+          "name": "event",
+          "relations": [
+            "tab"
+          ]
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "tab",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "event"
+              },
+              {
+                "kind": "account",
+                "path": "tab.owner",
+                "account": "Tab"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_token",
+          "docs": [
+            "Must be a token account of the tab owner, so a caller cannot redirect the refund."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_stall",
+      "discriminator": [
+        22,
+        6,
+        191,
+        71,
+        154,
+        232,
+        115,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "organizer",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "event"
+          ]
+        },
+        {
+          "name": "event"
+        },
+        {
+          "name": "wallet",
+          "docs": [
+            "stored `wallet`); the program never reads or writes this account."
+          ]
+        },
+        {
+          "name": "stall",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  108,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "event"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Event",
+      "discriminator": [
+        125,
+        192,
+        125,
+        158,
+        9,
+        115,
+        152,
+        233
+      ]
+    },
+    {
+      "name": "Stall",
+      "discriminator": [
+        61,
+        213,
+        105,
+        132,
+        164,
+        219,
+        230,
+        215
+      ]
+    },
+    {
+      "name": "Tab",
+      "discriminator": [
+        194,
+        242,
+        40,
+        53,
+        214,
+        169,
+        9,
+        172
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Shortfall",
+      "discriminator": [
+        102,
+        83,
+        115,
+        195,
+        5,
+        147,
+        251,
+        93
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "FeeTooHigh",
+      "msg": "fee_bps must be at most 1000"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidTimes",
+      "msg": "end_ts must be earlier than settle_ts"
+    },
+    {
+      "code": 6002,
+      "name": "NameTooLong",
+      "msg": "stall name is longer than 32 bytes"
+    },
+    {
+      "code": 6003,
+      "name": "ZeroAmount",
+      "msg": "amount must be greater than zero"
+    },
+    {
+      "code": 6004,
+      "name": "EventSettled",
+      "msg": "the event has already reached settle_ts"
+    },
+    {
+      "code": 6005,
+      "name": "SettleTimeNotReached",
+      "msg": "settle_ts has not been reached yet"
+    },
+    {
+      "code": 6006,
+      "name": "AlreadyRefunded",
+      "msg": "the tab was already refunded"
+    },
+    {
+      "code": 6007,
+      "name": "Unauthorized",
+      "msg": "only the event organizer can do this"
+    },
+    {
+      "code": 6008,
+      "name": "InvalidMint",
+      "msg": "token account does not match the event mint"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidVault",
+      "msg": "token account does not match the event vault"
+    },
+    {
+      "code": 6010,
+      "name": "MathOverflow",
+      "msg": "arithmetic overflow"
+    },
+    {
+      "code": 6011,
+      "name": "MissingEd25519Instruction",
+      "msg": "the instruction before claim_vouchers must be an Ed25519 program instruction"
+    },
+    {
+      "code": 6012,
+      "name": "CpiNotAllowed",
+      "msg": "claim_vouchers cannot be called through CPI"
+    },
+    {
+      "code": 6013,
+      "name": "InvalidEd25519Data",
+      "msg": "Ed25519 instruction data is malformed"
+    },
+    {
+      "code": 6014,
+      "name": "Ed25519DataNotInline",
+      "msg": "Ed25519 offsets must point inside the same instruction (index u16::MAX)"
+    },
+    {
+      "code": 6015,
+      "name": "SignatureCountMismatch",
+      "msg": "number of signatures does not match number of vouchers"
+    },
+    {
+      "code": 6016,
+      "name": "WrongSpendKey",
+      "msg": "voucher was not signed by the tab's spend key"
+    },
+    {
+      "code": 6017,
+      "name": "VoucherMismatch",
+      "msg": "signed message does not match the voucher"
+    },
+    {
+      "code": 6018,
+      "name": "NothingToClaim",
+      "msg": "voucher cumulative amount is not above what was already claimed"
+    },
+    {
+      "code": 6019,
+      "name": "EmptyBatch",
+      "msg": "claim_vouchers needs at least one voucher"
+    },
+    {
+      "code": 6020,
+      "name": "InvalidRemainingAccounts",
+      "msg": "remaining accounts must be (tab, stall_claim) pairs, one per voucher"
+    },
+    {
+      "code": 6021,
+      "name": "DuplicateTab",
+      "msg": "the same tab appears twice in one batch"
+    },
+    {
+      "code": 6022,
+      "name": "InvalidTab",
+      "msg": "tab account is invalid or belongs to another event"
+    },
+    {
+      "code": 6023,
+      "name": "InvalidStallClaim",
+      "msg": "stall claim account address is wrong"
+    },
+    {
+      "code": 6024,
+      "name": "AccountNotWritable",
+      "msg": "account must be writable"
+    },
+    {
+      "code": 6025,
+      "name": "StallInactive",
+      "msg": "stall is not active"
+    },
+    {
+      "code": 6026,
+      "name": "SettleDelayTooLong",
+      "msg": "settle_ts must be at most 7 days after end_ts"
+    },
+    {
+      "code": 6027,
+      "name": "EventTooFarAhead",
+      "msg": "end_ts must be at most 30 days from now"
+    },
+    {
+      "code": 6028,
+      "name": "MintHasFreezeAuthority",
+      "msg": "the mint has a freeze authority, which could lock the vault"
+    }
+  ],
+  "types": [
+    {
+      "name": "ClaimEntry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cumulative_amount",
+            "docs": [
+              "The voucher's `cumulative_amount` (token base units)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Event",
+      "docs": [
+        "An event (festival). Owns the vault; the organizer can never withdraw from it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "organizer",
+            "type": "pubkey"
+          },
+          {
+            "name": "event_id",
+            "docs": [
+              "Stored (besides being a PDA seed) because the program must rebuild the",
+              "Event PDA signer seeds to move funds out of the vault."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Shortfall",
+      "docs": [
+        "Emitted by `claim_vouchers` when a voucher asks for more than the tab has left.",
+        "The stall is paid what remains; `missing` is the unpaid part (dashboard shows it)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tab",
+            "type": "pubkey"
+          },
+          {
+            "name": "stall",
+            "type": "pubkey"
+          },
+          {
+            "name": "missing",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stall",
+      "docs": [
+        "A stall registered by the organizer."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "event",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tab",
+      "docs": [
+        "An attendee's prepaid tab. `spend_key` signs vouchers; the wallet does not."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "event",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "spend_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "deposited",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_total",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}
