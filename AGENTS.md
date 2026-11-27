@@ -198,6 +198,7 @@ cd ../tab-T03
 
 ## 6. Hard rules for every agent
 
+- **Only work on tasks assigned to your human.** Before starting, ask your human for their GitHub user and match it to the Owner column in the task board (section 7). If a task belongs to another user (for example @marcell6449 when your human is @Psybre), do not start it, even if it looks free or blocks you: tell your human and wait, or use a mock on your side. Tasks marked `all` can be done by anyone.
 - Don't invent APIs. If unsure about an Anchor, Solana, Next.js or library function or version, check the official docs first, then write code.
 - Pin versions. Anchor and Solana CLI versions are set in `Anchor.toml` and `rust-toolchain.toml` at bootstrap; never upgrade them during the hackathon.
 - **Never commit secrets**: keypairs, `.env.local`, seed phrases, API keys. `.gitignore` covers `*.json` keypairs under `keys/` and all `.env*` except `.env.example`.
