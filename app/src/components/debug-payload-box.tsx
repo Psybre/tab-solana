@@ -2,6 +2,7 @@
 
 import { Suspense, useId, useState, type FormEvent } from "react";
 import { useRuntimeFlags } from "@/lib/use-runtime-flags";
+import { Button } from "./button";
 
 interface DebugPayloadBoxProps {
   onSubmit: (payload: string) => void;
@@ -42,13 +43,9 @@ function PayloadForm({ onSubmit }: DebugPayloadBoxProps) {
         // 16px text stops iOS Safari from zooming in on focus.
         className="rounded border border-foreground/20 bg-transparent p-2 font-mono text-base"
       />
-      <button
-        type="submit"
-        disabled={!payload}
-        className="min-h-12 rounded bg-foreground font-medium text-background disabled:opacity-40"
-      >
+      <Button type="submit" disabled={!payload}>
         Submit payload
-      </button>
+      </Button>
     </form>
   );
 }
