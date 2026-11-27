@@ -1,0 +1,12 @@
+---
+description: TAB project rules. AGENTS.md is the single source of truth.
+alwaysApply: true
+---
+
+Read `AGENTS.md` fully before any change. It wins over every other file.
+
+- Work only on tasks assigned to your human, in your own branch and worktree. Never work directly on `main`.
+- Only edit the paths your task owns (AGENTS.md section 3). Do not change the frozen contracts (section 4).
+- Make many small, focused commits. No GitHub issues, no pull requests.
+- Never add an AI tool as author or co-author of a commit. Turn off Cursor commit attribution.
+- Log finished work in `docs/avances/YYYY-MM-DD.md`.
