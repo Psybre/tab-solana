@@ -123,7 +123,7 @@ Do not create a `CLAUDE.md`. If one exists, Claude Code stops reading this file.
 
 | Account | Seeds | Fields |
 | --- | --- | --- |
-| Event | `["event", organizer, event_id(u64 le)]` | organizer, mint, vault, fee_bps(u16), end_ts(i64), settle_ts(i64), bump |
+| Event | `["event", organizer, event_id(u64 le)]` | organizer, event_id(u64), mint, vault, fee_bps(u16), end_ts(i64), settle_ts(i64), bump |
 | Vault | ATA of `mint` owned by the Event PDA | holds all deposits |
 | Stall | `["stall", event, wallet]` | event, wallet, name (max 32 bytes), active, bump |
 | Tab | `["tab", event, owner]` | event, owner, spend_key, deposited, claimed_total, refunded, bump |
@@ -137,7 +137,7 @@ One fee source only: `Event.fee_bps`. There is **no** per-stall percentage.
 | --- | --- | --- |
 | `create_event(event_id, fee_bps, end_ts, settle_ts)` | organizer | `fee_bps <= 1000`, `end_ts < settle_ts` |
 | `register_stall(name)` | organizer | stall wallet passed as account |
-| `open_tab(amount, spend_key)` | attendee wallet | transfers `amount` into the vault; one tab per (event, owner) |
+| `open_tab(amount, spend_key)` | attendee wallet (`owner`), plus `payer` for the Tab rent (may be the same key, or a sponsor) | `amount > 0`, only before `settle_ts`; transfers `amount` into the vault; one tab per (event, owner) |
 | `claim_vouchers(entries)` | stall wallet | only before `settle_ts`; see 4.4 |
 | `refund()` | anyone | only after `settle_ts`; pays `deposited - claimed_total` to `owner`; once |
 
