@@ -29,7 +29,7 @@ Three humans. Each human runs several agents **at the same time**, each in its o
 
 | Human (GitHub) | Tools | Owns |
 | --- | --- | --- |
-| **@Psybre** (lead) | Claude Code, Codex, Cursor, Grok Bot | Solana program, `sdk/`, tests, devnet deploy, brings branches into `main`, security |
+| **@Psybre** (lead) | Claude Code, Codex, Cursor, Grok Bot | Solana program, `sdk/`, tests, devnet deploy, security |
 | **@marcell6449** | Claude Code | Next.js app: attendee and stall views, QR, offline mode |
 | **@santinofuentesAI** | Antigravity, Cursor | Devnet setup scripts, API routes (faucet, sponsor, Solana Pay), dashboard, QA in the browser, README, pitch |
 
@@ -163,21 +163,34 @@ For voucher i in the batch:
 Several agents run at the same time on the same machine (e.g. Cursor in one window, Claude Code or Codex in VS Code). Each one gets **its own worktree and branch**.
 
 **Git workflow (non-negotiable):**
-- No GitHub issues. No pull requests, reviews, approvals or merge requests.
-- Each person, and each of their agents, works only on their own branch (`<github-user-lowercase>/<task-id>-<short-name>`), in its own worktree.
-- Nobody pushes directly to `main`. Agents must never push to `main` and must never merge into `main`.
-- When a branch is ready, add a `docs/avances/` entry and tell your human. Only **@Psybre** brings work into `main`, when he decides.
+- No GitHub issues. No pull requests, reviews, approvals or merge requests. Nobody has to accept anything.
+- Nobody works directly on `main`. Each person, and each of their agents, works on their own branch(es) (`<github-user-lowercase>/<task-id>-<short-name>`), as many as they need, each in its own worktree.
+- When a part is ready, **that person merges their own branch into `main` and pushes `main`**. No approval is needed. Before merging: pull the latest `main` into the branch, make sure it builds and the checks for that area pass, then merge and push `main`.
+- Make many small, focused commits. Never one huge commit.
+- Before starting any task or change: `git fetch --all`, pull the latest `main`, check relevant teammate branches, and read `git log` (on `main` and those branches) plus the latest `docs/avances/` entries. Do not assume work is missing if a teammate already pushed it.
+- When you finish, add a `docs/avances/` entry (branch, commits, and whether it is already merged to `main`) and tell your human.
 
 ### 5.1 Start a task
 
+Before starting **any** task or change, update first so you do not miss work a teammate already pushed:
+
+1. `git fetch --all`
+2. Pull the latest `main` (or create the worktree from `origin/main`).
+3. Check relevant teammate branches and read `git log` on `main` and those branches.
+4. Read the latest `docs/avances/` entries.
+
 ```bash
 # from the main checkout, once per task
-git fetch origin
+git fetch --all
+git pull origin main
+git log --oneline --decorate origin/main -20
+git log --oneline --decorate --all -20
+# also read docs/avances/ for today and yesterday
 git worktree add ../tab-T03 -b psybre/T03-claim-vouchers origin/main
 cd ../tab-T03
 ```
 
-- Branch name: `<github-user-lowercase>/<task-id>-<short-name>`.
+- Branch name: `<github-user-lowercase>/<task-id>-<short-name>`. You may have as many branches as you need.
 - Claude Code, Codex, Antigravity and Grok Bot: open the worktree folder as the working directory.
 - Cursor: you may use `/worktree <task>` instead.
 - Copy env files into new worktrees: `cp ../tab/app/.env.local app/.env.local` (never commit them).
@@ -187,25 +200,29 @@ cd ../tab-T03
 - **One `anchor test` per machine at a time.** It starts a local validator on fixed ports; a second one will fail. While another agent is testing, use `anchor build` or `cargo check`.
 - **Only @Psybre's machine deploys to devnet** (task T05). Everyone else uses `NEXT_PUBLIC_PROGRAM_ID` and `sdk/idl/tab.json` from `main`.
 - **Before the IDL exists**, frontend and scripts code against the types in `sdk/` and mock the program client. Don't wait.
-- Keep each branch to one task. Rebase on `origin/main` before you push the branch and mark it ready. Do not push to `main`.
+- Prefer one task per branch (you may have several branches). Make many small, focused commits; never one huge commit.
+- Before merging into `main`, pull the latest `main` into your branch, make sure it builds and the checks for your area pass, then merge and push `main`. No PR, no approval.
 - If two tasks need the same file, the one later in the dependency order waits, or writes it in `docs/avances/` and tells the other person (via chat). Do not "quickly fix" someone else's file.
 
 ### 5.3 Finish a task
 
-1. Run the checks listed in your task (section 7). They must pass.
-2. Commit with message `T03: <what changed>`.
-3. `git push -u origin <branch>`. **Never push to `main`. Never merge into `main`.** Do not open a pull request.
-4. Before the next person continues, add an entry to `docs/avances/YYYY-MM-DD.md` (Costa Rica date). Follow the template in `docs/avances/README.md`. Include time (CR), your GitHub user, the agent/tool used, the task, what was done, how you verified it, branch/commit, observations/blockers, what the next person needs, and that the branch is ready for @Psybre to bring into `main`. Commit and push that entry on the same branch if it was not in the first commit. Tell your human, and the other person via chat if they are waiting.
-5. Only @Psybre brings ready branches into `main`, when he decides. Anything touching `programs/`, `sdk/` or `tests/` waits for him. Agents and other humans do not merge and do not push to `main`.
-6. After @Psybre has brought the branch into `main`, remove the worktree: `git worktree remove ../tab-T03`.
+1. Make many small, focused commits as you go, with messages like `T03: <what changed>`. Never one huge commit.
+2. Run the checks listed in your task (section 7). They must pass.
+3. Before the next person continues, add an entry to `docs/avances/YYYY-MM-DD.md` (Costa Rica date). Follow the template in `docs/avances/README.md`. Include time (CR), your GitHub user, the agent/tool used, the task, what was done, how you verified it, branch, commit SHAs, observations/blockers, what the next person needs, and whether the work is already merged to `main`. Tell your human, and the other person via chat if they are waiting.
+4. Before merging: `git fetch --all`, pull the latest `main` into your branch, resolve conflicts if any, and re-run the build and checks for your area.
+5. Merge your branch into `main` and push `main`. Do not open a pull request. No approval or review is needed. Anyone may merge their own ready work; you do not wait for @Psybre.
+6. If you wrote the `docs/avances/` entry before the merge, update it so it says the work is on `main`, and push that too.
+7. Remove the worktree: `git worktree remove ../tab-T03`.
 
 ---
 
 ## 6. Hard rules for every agent
 
 - **Only work on tasks assigned to your human.** Before starting, ask your human for their GitHub user and match it to the Owner column in the task board (section 7). If a task belongs to another user (for example @marcell6449 when your human is @Psybre), do not start it, even if it looks free or blocks you: tell your human and wait, or use a mock on your side. Tasks marked `all` can be done by anyone.
-- **No GitHub issues and no pull requests.** Do not open issues, PRs, reviews, approvals or merge requests. Write blockers, requests and findings in `docs/avances/` and tell your human (and the other person via chat).
-- **Never push to `main` and never merge into `main`.** Work only on your branch (`<github-user-lowercase>/<task-id>-<short-name>`). When the branch is ready, say so in `docs/avances/` and tell your human. Only @Psybre brings work into `main`.
+- **No GitHub issues and no pull requests.** Do not open issues, PRs, reviews, approvals or merge requests. Nobody has to accept anything. Write blockers, requests and findings in `docs/avances/` and tell your human (and the other person via chat).
+- **Never work directly on `main`.** Work only on your branch(es) (`<github-user-lowercase>/<task-id>-<short-name>`), as many as you need. When your part is ready, merge your branch into `main` yourself and push `main` (no PR, no approval): first pull the latest `main` into the branch, confirm it builds and your checks pass, then merge and push.
+- **Before starting any task or change:** `git fetch --all`, pull the latest `main`, check relevant teammate branches, and read `git log` (on `main` and those branches) plus the latest `docs/avances/` entries. Do not assume work is missing if a teammate already pushed it.
+- **Make many small, focused commits.** Never one huge commit.
 - Don't invent APIs. If unsure about an Anchor, Solana, Next.js or library function or version, check the official docs first, then write code.
 - Pin versions. Anchor and Solana CLI versions are set in `Anchor.toml` and `rust-toolchain.toml` at bootstrap; never upgrade them during the hackathon.
 - **Never commit secrets**: keypairs, `.env.local`, seed phrases, API keys. `.gitignore` covers `*.json` keypairs under `keys/` and all `.env*` except `.env.example`.
@@ -223,7 +240,7 @@ cd ../tab-T03
 
 ## 7. Task board
 
-Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **on `main`** (brought in by @Psybre), or use a mock as described.
+Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **merged into `main`** (by its owner), or use a mock as described.
 
 ### Friday Nov 27
 
@@ -280,7 +297,7 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **on 
 | Fri 18:00–22:00 | T03, T05 (Claude Code) **and** T04 (Codex) | T11 (Claude Code) | T20 event part, T21 (Antigravity) |
 | Fri night | T06 (Grok Bot) on the T03 branch | — | — |
 | Sat 09:00–13:00 | T07 (Claude Code), T08 (Cursor) | T12 (Claude Code) | T22 (Antigravity) **and** T23 (Cursor) |
-| Sat 13:00–18:00 | @Psybre brings ready branches into `main`, T08 | T13 (Claude Code) | T24 (Antigravity), T26 |
+| Sat 13:00–18:00 | T08 (merge own ready branches into `main` as they finish) | T13 (Claude Code) | T24 (Antigravity), T26 |
 | Sat 18:00–22:00 | T09 if green (Codex), T28 (Grok Bot) | app hook for T09, polish | T27 (Antigravity) |
 | Sun | T32, H2, H3 | T30, H2 | T31, T30, H2 |
 
@@ -290,10 +307,12 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **on 
 
 ```
 Read AGENTS.md fully. You are working on task <ID> for GitHub user @<user>.
-Work only in this worktree and only in the paths listed for <ID>.
+Work only in this worktree and only in the paths listed for <ID>. Never work directly on main.
 Follow the frozen contracts in section 4 and the hard rules in section 6.
+Before any change: git fetch --all, pull the latest main, check relevant teammate branches, and read git log (main and those branches) plus the latest docs/avances/ entries. Do not assume work is missing if a teammate already pushed it.
 Before coding, list in 5 bullets what you will change and how you will verify it.
-When done: run the checks in "Done when", commit as "<ID>: <summary>", push to your task branch (never to main), add a docs/avances entry saying the branch is ready, and tell your human. Do not open a PR or an issue. Only @Psybre brings work into main.
+Make many small, focused commits (never one huge commit).
+When done: run the checks in "Done when", add a docs/avances entry (branch, commits, and whether it is merged to main), tell your human, then pull the latest main into your branch, confirm checks still pass, merge your branch into main and push main. Do not open a PR or an issue. No approval is needed.
 ```
 
 For review-only tasks (T06, T08, T26, T28) add: `Do not edit files outside your listed paths. Report findings in docs/avances/ and tell your human. Do not open a PR or a GitHub issue.`

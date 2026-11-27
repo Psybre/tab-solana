@@ -173,7 +173,7 @@ Three people, each running several AI agents in parallel. The detailed task boar
 
 | Person (GitHub) | Owns |
 | --- | --- |
-| @Psybre (lead) | Solana program, `sdk/`, tests, devnet deploy, brings branches into `main`, security |
+| @Psybre (lead) | Solana program, `sdk/`, tests, devnet deploy, security |
 | @marcell6449 | Attendee and stall views, QR, offline mode |
 | @santinofuentesAI | Devnet setup scripts, API routes, dashboard, browser QA, README, pitch |
 
@@ -181,7 +181,7 @@ Note: the day-by-day tables below were written for four people; follow the task 
 
 Commits are authored only by the human who did the work. Never add an AI tool (Claude, Codex, Cursor, Antigravity, Grok Bot, or any other) as co-author. Do not include `Co-authored-by` trailers for AI tools, and disable co-author settings in those tools (Claude Code: `includeCoAuthoredBy: false`; Cursor: turn off commit attribution).
 
-Git workflow: no GitHub issues and no pull requests (no reviews, approvals or merge requests). Each person and each of their agents works only on their own branch (`<github-user>/<task-id>-short-name`). Nobody pushes directly to `main`. Agents must never push to or merge into `main`. When a branch is ready, log it in `docs/avances/` and tell your human. Only @Psybre brings work into `main`. Blockers and requests for another path owner go in `docs/avances/` and in chat, not in issues. Details are in `AGENTS.md` section 5 and section 6.
+Git workflow: no GitHub issues and no pull requests (no reviews, approvals or merge requests; nobody has to accept anything). Nobody works directly on `main`. Each person and each of their agents works on their own branch(es) (`<github-user>/<task-id>-short-name`), as many as they need. When a part is ready, that person merges their own branch into `main` and pushes `main` themselves: first pull the latest `main` into the branch, make sure it builds and the checks for that area pass, then merge and push. Make many small, focused commits; never one huge commit. Before starting any task or change, `git fetch --all`, pull the latest `main`, check relevant teammate branches, and read `git log` plus the latest `docs/avances/` entries, so you never assume work is missing if a teammate already pushed it. When you finish, log branch, commits, and whether it is merged to `main` in `docs/avances/`, and tell your human. Blockers and requests for another path owner go in `docs/avances/` and in chat, not in issues. Details are in `AGENTS.md` section 5 and section 6.
 
 ## Day-by-day plan
 
