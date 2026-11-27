@@ -173,13 +173,15 @@ Three people, each running several AI agents in parallel. The detailed task boar
 
 | Person (GitHub) | Owns |
 | --- | --- |
-| @Psybre (lead) | Solana program, `sdk/`, tests, devnet deploy, merges, security |
+| @Psybre (lead) | Solana program, `sdk/`, tests, devnet deploy, brings branches into `main`, security |
 | @marcell6449 | Attendee and stall views, QR, offline mode |
 | @santinofuentesAI | Devnet setup scripts, API routes, dashboard, browser QA, README, pitch |
 
 Note: the day-by-day tables below were written for four people; follow the task board in `AGENTS.md` instead.
 
 Commits are authored only by the human who did the work. Never add an AI tool (Claude, Codex, Cursor, Antigravity, Grok Bot, or any other) as co-author. Do not include `Co-authored-by` trailers for AI tools, and disable co-author settings in those tools (Claude Code: `includeCoAuthoredBy: false`; Cursor: turn off commit attribution).
+
+Git workflow: no GitHub issues and no pull requests (no reviews, approvals or merge requests). Each person and each of their agents works only on their own branch (`<github-user>/<task-id>-short-name`). Nobody pushes directly to `main`. Agents must never push to or merge into `main`. When a branch is ready, log it in `docs/avances/` and tell your human. Only @Psybre brings work into `main`. Blockers and requests for another path owner go in `docs/avances/` and in chat, not in issues. Details are in `AGENTS.md` section 5 and section 6.
 
 ## Day-by-day plan
 

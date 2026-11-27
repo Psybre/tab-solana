@@ -29,7 +29,7 @@ Three humans. Each human runs several agents **at the same time**, each in its o
 
 | Human (GitHub) | Tools | Owns |
 | --- | --- | --- |
-| **@Psybre** (lead) | Claude Code, Codex, Cursor, Grok Bot | Solana program, `sdk/`, tests, devnet deploy, merges to `main`, security |
+| **@Psybre** (lead) | Claude Code, Codex, Cursor, Grok Bot | Solana program, `sdk/`, tests, devnet deploy, brings branches into `main`, security |
 | **@marcell6449** | Claude Code | Next.js app: attendee and stall views, QR, offline mode |
 | **@santinofuentesAI** | Antigravity, Cursor | Devnet setup scripts, API routes (faucet, sponsor, Solana Pay), dashboard, QA in the browser, README, pitch |
 
@@ -86,19 +86,19 @@ docs/                      plan, voucher spec, demo script, pitch, FAQ
 
 | Path | Owner (human) | Agent that writes it | Others may |
 | --- | --- | --- | --- |
-| `programs/` | @Psybre | Claude Code | read only; review via PR comments |
+| `programs/` | @Psybre | Claude Code | read only; suggest changes in `docs/avances/` and tell @Psybre |
 | `sdk/`, `docs/voucher-spec.md` | @Psybre | Codex | read and import; never edit |
-| `tests/` | @Psybre | Codex | read; propose new cases in an issue |
+| `tests/` | @Psybre | Codex | read; propose new cases in `docs/avances/` and tell @Psybre |
 | `app/src/app/attendee`, `app/src/app/stall`, `app/src/components`, `app/src/lib`, `app/public/sw.js` | @marcell6449 | Claude Code | read |
 | `app/src/app/dashboard`, `app/src/app/api/**` | @santinofuentesAI | Antigravity / Cursor | read |
 | `scripts/` | @santinofuentesAI | Antigravity | read and run |
-| `docs/` (except voucher spec) | @santinofuentesAI | Antigravity; Grok Bot for `docs/pitch-faq.md` | suggest via PR |
+| `docs/` (except voucher spec) | @santinofuentesAI | Antigravity; Grok Bot for `docs/pitch-faq.md` | suggest in `docs/avances/` and tell @santinofuentesAI |
 | `relay/` | @Psybre | Codex | — |
-| `AGENTS.md`, `.cursor/rules/`, `Anchor.toml`, root configs | @Psybre | — | open an issue |
+| `AGENTS.md`, `.cursor/rules/`, `Anchor.toml`, root configs | @Psybre | — | write it in `docs/avances/` and tell @Psybre |
 
 Do not create a `CLAUDE.md`. If one exists, Claude Code stops reading this file.
 
-**Never edit a path you don't own.** If you need a change there, open a GitHub issue titled `[needs <owner>] ...` and continue with a stub or mock on your side.
+**Never edit a path you don't own.** If you need a change there, write it in `docs/avances/` (what you need and why), tell your human and the path owner (via chat), and continue with a stub or mock on your side. Do not open a GitHub issue.
 
 ---
 
@@ -162,6 +162,12 @@ For voucher i in the batch:
 
 Several agents run at the same time on the same machine (e.g. Cursor in one window, Claude Code or Codex in VS Code). Each one gets **its own worktree and branch**.
 
+**Git workflow (non-negotiable):**
+- No GitHub issues. No pull requests, reviews, approvals or merge requests.
+- Each person, and each of their agents, works only on their own branch (`<github-user-lowercase>/<task-id>-<short-name>`), in its own worktree.
+- Nobody pushes directly to `main`. Agents must never push to `main` and must never merge into `main`.
+- When a branch is ready, add a `docs/avances/` entry and tell your human. Only **@Psybre** brings work into `main`, when he decides.
+
 ### 5.1 Start a task
 
 ```bash
@@ -181,24 +187,25 @@ cd ../tab-T03
 - **One `anchor test` per machine at a time.** It starts a local validator on fixed ports; a second one will fail. While another agent is testing, use `anchor build` or `cargo check`.
 - **Only @Psybre's machine deploys to devnet** (task T05). Everyone else uses `NEXT_PUBLIC_PROGRAM_ID` and `sdk/idl/tab.json` from `main`.
 - **Before the IDL exists**, frontend and scripts code against the types in `sdk/` and mock the program client. Don't wait.
-- Keep PRs small (one task). Rebase on `origin/main` before opening the PR.
-- If two tasks need the same file, the one later in the dependency order waits or opens an issue. Do not "quickly fix" someone else's file.
+- Keep each branch to one task. Rebase on `origin/main` before you push the branch and mark it ready. Do not push to `main`.
+- If two tasks need the same file, the one later in the dependency order waits, or writes it in `docs/avances/` and tells the other person (via chat). Do not "quickly fix" someone else's file.
 
 ### 5.3 Finish a task
 
 1. Run the checks listed in your task (section 7). They must pass.
 2. Commit with message `T03: <what changed>`.
-3. `git push -u origin <branch>` and open a PR: `gh pr create --fill --base main`.
-4. PR description: what changed, how you verified it, what is left.
-5. The path owner (human) merges. Anything touching `programs/`, `sdk/` or `tests/` needs @Psybre.
-6. Before the next person continues, add an entry to `docs/avances/YYYY-MM-DD.md` (Costa Rica date). Follow the template in `docs/avances/README.md`. Include time (CR), your GitHub user, the agent/tool used, the task, what was done, branch/commit, observations/blockers, and what the next person needs. If you push straight to `main`, include the entry in that same push or immediately after.
-7. Remove the worktree when merged: `git worktree remove ../tab-T03`.
+3. `git push -u origin <branch>`. **Never push to `main`. Never merge into `main`.** Do not open a pull request.
+4. Before the next person continues, add an entry to `docs/avances/YYYY-MM-DD.md` (Costa Rica date). Follow the template in `docs/avances/README.md`. Include time (CR), your GitHub user, the agent/tool used, the task, what was done, how you verified it, branch/commit, observations/blockers, what the next person needs, and that the branch is ready for @Psybre to bring into `main`. Commit and push that entry on the same branch if it was not in the first commit. Tell your human, and the other person via chat if they are waiting.
+5. Only @Psybre brings ready branches into `main`, when he decides. Anything touching `programs/`, `sdk/` or `tests/` waits for him. Agents and other humans do not merge and do not push to `main`.
+6. After @Psybre has brought the branch into `main`, remove the worktree: `git worktree remove ../tab-T03`.
 
 ---
 
 ## 6. Hard rules for every agent
 
 - **Only work on tasks assigned to your human.** Before starting, ask your human for their GitHub user and match it to the Owner column in the task board (section 7). If a task belongs to another user (for example @marcell6449 when your human is @Psybre), do not start it, even if it looks free or blocks you: tell your human and wait, or use a mock on your side. Tasks marked `all` can be done by anyone.
+- **No GitHub issues and no pull requests.** Do not open issues, PRs, reviews, approvals or merge requests. Write blockers, requests and findings in `docs/avances/` and tell your human (and the other person via chat).
+- **Never push to `main` and never merge into `main`.** Work only on your branch (`<github-user-lowercase>/<task-id>-<short-name>`). When the branch is ready, say so in `docs/avances/` and tell your human. Only @Psybre brings work into `main`.
 - Don't invent APIs. If unsure about an Anchor, Solana, Next.js or library function or version, check the official docs first, then write code.
 - Pin versions. Anchor and Solana CLI versions are set in `Anchor.toml` and `rust-toolchain.toml` at bootstrap; never upgrade them during the hackathon.
 - **Never commit secrets**: keypairs, `.env.local`, seed phrases, API keys. `.gitignore` covers `*.json` keypairs under `keys/` and all `.env*` except `.env.example`.
@@ -206,8 +213,8 @@ cd ../tab-T03
 - Don't add features outside the task. Out of scope: embedded wallets, KYC, RFID/wristbands, Seeker/Seed Vault, mainnet.
 - Never add an AI tool (Claude, Codex, Cursor, Antigravity, Grok Bot, or any other) as author or co-author of a commit or push. Do not include `Co-authored-by` trailers for AI tools. Disable tool co-author settings (Claude Code: set `includeCoAuthoredBy` to `false` in settings; Cursor: turn off commit attribution). Commits are authored only by the human who owns the work.
 - Language: code, comments, commit messages and agent instructions in English. **UI and README language: English** (global judges) unless the team changes this line.
-- Every change that moves money (`programs/`, `api/sponsor`, `api/faucet`) gets a test or a written manual check in the PR.
-- When blocked for more than 30 minutes: stop, write what you tried in the PR or an issue, and tell your human.
+- Every change that moves money (`programs/`, `api/sponsor`, `api/faucet`) gets a test or a written manual check in the `docs/avances/` entry.
+- When blocked for more than 30 minutes: stop, write what you tried in `docs/avances/`, and tell your human (and the other person via chat).
 - Testing helpers are required in the app so browser agents can test without a camera or a phone:
   - `?debug=1` shows a text box to paste a QR payload instead of scanning.
   - `?offline=1` makes the app behave as offline (no RPC calls, queue claims).
@@ -216,7 +223,7 @@ cd ../tab-T03
 
 ## 7. Task board
 
-Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **merged** (or use a mock as described).
+Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **on `main`** (brought in by @Psybre), or use a mock as described.
 
 ### Friday Nov 27
 
@@ -228,12 +235,12 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **mer
 | T03 | Program: `claim_vouchers` with all checks in 4.4, `voucher.rs` matching `sdk/test-vectors.json`, `ed25519.rs` | @Psybre | Claude Code · Opus · high (max if stuck) | `programs/` | T01, T02 | T04 claim tests pass |
 | T04 | Test suite: every case in plan section "Required tests" (happy path, signatures, amounts/double spending, closing/refunds), using `sdk/` to sign vouchers | @Psybre | Codex · gpt-6.2-sol · High | `tests/` | T01 (write tests before T02/T03 land; they may fail until then) | all tests green against T02+T03 |
 | T05 | Deploy to devnet, commit `sdk/idl/tab.json`, set program ID in `Anchor.toml`, `declare_id!`, `.env.example` | @Psybre | Claude Code · Sonnet · low | `programs/`, `sdk/idl/`, root config | T02 (first deploy), redeploy after T03 | program visible on devnet explorer |
-| T06 | Security review of T02/T03 against section 4.4; write findings as PR review comments. Research the Solana Foundation payment-channels repo and write how TAB differs | @Psybre | Grok Bot | read only, plus `docs/pitch-faq.md` | T03 PR open | review posted; FAQ committed with sources |
+| T06 | Security review of T02/T03 against section 4.4; write findings in `docs/avances/`. Research the Solana Foundation payment-channels repo and write how TAB differs | @Psybre | Grok Bot | read only, plus `docs/pitch-faq.md` | T03 branch ready | findings in `docs/avances/`; FAQ committed with sources |
 | T10 | App shell: layout, Solana Wallet Adapter (Phantom), routes `/attendee`, `/stall`, `/dashboard` (placeholder), mobile-first UI, `?debug=1` and `?offline=1` helpers | @marcell6449 | Claude Code · Sonnet · medium | `app/src/app/attendee`, `stall`, `components`, `lib` | T00 | `pnpm --dir app build` passes; deployed preview on Vercel opens on a phone |
 | T11 | Attendee view: generate and store spend key, `open_tab` deposit (via `sdk/`), balance, scan order QR, confirm screen ("Pay 8 USDC to Tacos Lupita"), show voucher QR, per-stall spent tracking | @marcell6449 | Claude Code · Sonnet · medium | attendee, components, lib | T10, T01 (mock program client until T05) | full flow works with `?debug=1` paste |
 | T20 | `scripts/setup-devnet.ts`: create test mint (6 decimals), demo wallets, mint test USDC, `create_event`, `register_stall` x2 ("Tacos Lupita", "Bar Central"). Print all addresses to `scripts/devnet.json` (no secrets) | @santinofuentesAI | Antigravity · Gemini 4 Neon · Medium | `scripts/` | T00 (mint part), T05 (event part) | one command sets up a fresh demo event |
 | T21 | `api/faucet`: mints test USDC to a given wallet, rate-limited, mint authority from env | @santinofuentesAI | Antigravity · Gemini 4 Neon · Medium | `app/src/app/api/faucet` | T20 | curl returns a devnet signature |
-| T25 | Demo script v1 and video shot list in `docs/demo-script.md` (from plan section "Demo, video and pitch") | @santinofuentesAI | Antigravity · Gemini 4 Hydrogen · Low | `docs/` | — | doc merged |
+| T25 | Demo script v1 and video shot list in `docs/demo-script.md` (from plan section "Demo, video and pitch") | @santinofuentesAI | Antigravity · Gemini 4 Hydrogen · Low | `docs/` | — | doc committed on the branch and logged in `docs/avances/` |
 
 **Checkpoint Friday 22:00:** on devnet, a voucher signed in the browser is claimed with `claim_vouchers`, and the tests pass. If not, Saturday morning everyone helps T03/T04 (in their own paths: frontend keeps mocks).
 
@@ -247,19 +254,19 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **mer
 | T22 | `api/sponsor`: co-sign as fee payer only if every instruction is TAB, ATA creation or compute budget; reject everything else | @santinofuentesAI | Antigravity · Gemini 4 Neon · High | `app/src/app/api/sponsor` | T05 | attendee with 0 SOL deposits; a foreign instruction is rejected (test) |
 | T23 | Dashboard: sales per stall, fees, pending (vouchers held offline are not visible: show claimed + Shortfall), tab balances | @santinofuentesAI | Cursor · Auto | `app/src/app/dashboard` | T05 | shows live devnet data |
 | T24 | Solana Pay transaction request for `open_tab` + printable entrance QR | @santinofuentesAI | Antigravity · Gemini 4 Neon · Medium | `app/src/app/api/solana-pay` | T05, T22 | Phantom on a phone deposits from the QR |
-| T08 | Browser QA: run every flow on `localhost` and the Vercel preview with `?debug=1` and `?offline=1`, read console errors, file one issue per bug with steps | @Psybre | Cursor · Auto (browser tool) | none (issues only) | T11, T12 | bug list filed |
-| T26 | Browser QA (second pass, mobile viewport) with Antigravity's browser agent; attach screenshots to issues | @santinofuentesAI | Antigravity · Gemini 4 Neon · Low | none (issues only) | T12 | screenshots filed |
+| T08 | Browser QA: run every flow on `localhost` and the Vercel preview with `?debug=1` and `?offline=1`, read console errors, log each bug with steps in `docs/avances/` and tell your human | @Psybre | Cursor · Auto (browser tool) | none (`docs/avances/` only) | T11, T12 | bugs logged in `docs/avances/` |
+| T26 | Browser QA (second pass, mobile viewport) with Antigravity's browser agent; attach or link screenshots in the `docs/avances/` entry | @santinofuentesAI | Antigravity · Gemini 4 Neon · Low | none (`docs/avances/` only) | T12 | screenshots logged in `docs/avances/` |
 | H1 | **Human:** two real phones, airplane mode on the stall phone, full demo once | all | — | — | T12, T13 | **Checkpoint Saturday 18:00** passed |
 | T09 | P2, only if H1 passed: `relay/` local WebSocket server; stalls report latest cumulative per tab; stall B rejects a voucher that exceeds the tab's remaining balance | @Psybre | Codex · gpt-6.2-sol · Medium | `relay/`; app hook added by @marcell6449 | H1 | demo: stall B rejects in airplane mode on local Wi-Fi |
-| T27 | README v1: problem, solution, architecture (mermaid), how to run, program ID, tests list, known risks, next steps | @santinofuentesAI | Antigravity · Gemini 4 Hydrogen · Low | `README.md`, `docs/` | T05 | merged |
-| T28 | Fact-check README and pitch: every claim about Solana has a source or is removed | @Psybre | Grok Bot | `docs/pitch-faq.md` | T27 | comments posted |
+| T27 | README v1: problem, solution, architecture (mermaid), how to run, program ID, tests list, known risks, next steps | @santinofuentesAI | Antigravity · Gemini 4 Hydrogen · Low | `README.md`, `docs/` | T05 | committed on the branch and logged in `docs/avances/` |
+| T28 | Fact-check README and pitch: every claim about Solana has a source or is removed | @Psybre | Grok Bot | `docs/pitch-faq.md` | T27 | findings logged in `docs/avances/` |
 
 ### Sunday Nov 29
 
 | ID | Task | Human | Agent · model · effort | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
-| T30 | Feature freeze at 12:00. Only bug fixes from the issue list | all | each owner's agent · low | — | no open `bug` issue labeled `demo-blocker` |
-| T31 | Final README + slides outline + video script | @santinofuentesAI | Antigravity · Hydrogen · Low | T30 | merged |
+| T30 | Feature freeze at 12:00. Only bug fixes from the `docs/avances/` log | all | each owner's agent · low | — | no demo-blocker bugs left open in `docs/avances/` |
+| T31 | Final README + slides outline + video script | @santinofuentesAI | Antigravity · Hydrogen · Low | T30 | committed on the branch and logged in `docs/avances/` |
 | T32 | Final full test run + redeploy + update program ID everywhere | @Psybre | Claude Code · Sonnet · low | T30 | tests green, devnet matches `main` |
 | H2 | **Human:** record the video (< 3 min), record a backup demo video, rehearse the live demo 3 times | all | — | T32 | **Checkpoint 15:00** |
 | H3 | **Human:** submit with at least 3 hours to spare | @Psybre | — | H2 | submitted |
@@ -271,9 +278,9 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **mer
 | Fri 11:30–12:15 | T00 (Claude Code) | install toolchain, Phantom on phone | install toolchain, Phantom on phone |
 | Fri 12:15–18:00 | T02→T03 (Claude Code) **and** T01→T04 (Codex) | T10→T11 (Claude Code) | T20 mint part, T25 (Antigravity) |
 | Fri 18:00–22:00 | T03, T05 (Claude Code) **and** T04 (Codex) | T11 (Claude Code) | T20 event part, T21 (Antigravity) |
-| Fri night | T06 (Grok Bot) on the T03 PR | — | — |
+| Fri night | T06 (Grok Bot) on the T03 branch | — | — |
 | Sat 09:00–13:00 | T07 (Claude Code), T08 (Cursor) | T12 (Claude Code) | T22 (Antigravity) **and** T23 (Cursor) |
-| Sat 13:00–18:00 | reviews + merges, T08 | T13 (Claude Code) | T24 (Antigravity), T26 |
+| Sat 13:00–18:00 | @Psybre brings ready branches into `main`, T08 | T13 (Claude Code) | T24 (Antigravity), T26 |
 | Sat 18:00–22:00 | T09 if green (Codex), T28 (Grok Bot) | app hook for T09, polish | T27 (Antigravity) |
 | Sun | T32, H2, H3 | T30, H2 | T31, T30, H2 |
 
@@ -286,10 +293,10 @@ Read AGENTS.md fully. You are working on task <ID> for GitHub user @<user>.
 Work only in this worktree and only in the paths listed for <ID>.
 Follow the frozen contracts in section 4 and the hard rules in section 6.
 Before coding, list in 5 bullets what you will change and how you will verify it.
-When done: run the checks in "Done when", commit as "<ID>: <summary>", push, and open a PR with gh.
+When done: run the checks in "Done when", commit as "<ID>: <summary>", push to your task branch (never to main), add a docs/avances entry saying the branch is ready, and tell your human. Do not open a PR or an issue. Only @Psybre brings work into main.
 ```
 
-For review-only tasks (T06, T08, T26, T28) add: `Do not edit files outside your listed paths. Report findings as PR comments or GitHub issues.`
+For review-only tasks (T06, T08, T26, T28) add: `Do not edit files outside your listed paths. Report findings in docs/avances/ and tell your human. Do not open a PR or a GitHub issue.`
 
 ---
 
