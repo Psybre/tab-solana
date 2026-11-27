@@ -1,7 +1,10 @@
 pub mod constants;
+pub mod ed25519;
 pub mod errors;
+pub mod events;
 pub mod instructions;
 pub mod state;
+pub mod voucher;
 
 use anchor_lang::prelude::*;
 
@@ -34,6 +37,13 @@ pub mod tab {
 
     pub fn open_tab(ctx: Context<OpenTab>, amount: u64, spend_key: Pubkey) -> Result<()> {
         instructions::open_tab::handle_open_tab(ctx, amount, spend_key)
+    }
+
+    pub fn claim_vouchers<'info>(
+        ctx: Context<'info, ClaimVouchers<'info>>,
+        entries: Vec<ClaimEntry>,
+    ) -> Result<()> {
+        instructions::claim_vouchers::handle_claim_vouchers(ctx, entries)
     }
 
     pub fn refund(ctx: Context<Refund>) -> Result<()> {
