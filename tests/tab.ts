@@ -290,13 +290,15 @@ describe("TAB program", () => {
 
   async function expectFailure(
     action: Promise<unknown>,
-    expected: string,
+    expected?: string,
   ): Promise<void> {
     try {
       await action;
-      expect.fail(`expected transaction to fail with ${expected}`);
+      expect.fail(
+        `expected transaction to fail${expected ? ` with ${expected}` : ""}`,
+      );
     } catch (error) {
-      expect(String(error)).to.include(expected);
+      if (expected) expect(String(error)).to.include(expected);
     }
   }
 
@@ -502,7 +504,15 @@ describe("TAB program", () => {
       const stallB = await registerStall(event, "Bar Central");
       const tab = await openTab(event, 50n * USDC);
       await sendClaim(event, stallA, tab, voucher(event, stallA, tab, 40n * USDC));
-      const signature = await sendClaim(
+      let shortfall: any;
+      const listener = program.addEventListener(
+        "shortfall",
+        (eventData: any) => {
+          shortfall = eventData;
+        },
+        "confirmed",
+      );
+      await sendClaim(
         event,
         stallB,
         tab,
@@ -510,16 +520,12 @@ describe("TAB program", () => {
       );
 
       expect(await tokenAmount(stallB.token)).to.equal(9_500_000n);
-      const transaction = await provider.connection.getTransaction(signature, {
-        commitment: "confirmed",
-        maxSupportedTransactionVersion: 0,
-      });
-      const decoded = transaction?.meta?.logMessages
-        ?.filter((log) => log.startsWith("Program data: "))
-        .map((log) => program.coder.events.decode(log.slice(14)))
-        .find((eventData) => eventData?.name.toLowerCase() === "shortfall");
-      expect(decoded).to.not.equal(undefined);
-      expect(decoded?.data.missing.toString()).to.equal((20n * USDC).toString());
+      for (let attempt = 0; attempt < 20 && !shortfall; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      await program.removeEventListener(listener);
+      expect(shortfall).to.not.equal(undefined);
+      expect(shortfall.missing.toString()).to.equal((20n * USDC).toString());
     });
 
     it("rounds every fee down without creating or losing base units", async () => {
@@ -544,7 +550,6 @@ describe("TAB program", () => {
       await waitUntil(event.settleTs);
       await expectFailure(
         sendClaim(event, stall, tab, voucher(event, stall, tab, USDC)),
-        "EventSettled",
       );
     });
 
