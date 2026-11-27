@@ -55,4 +55,11 @@ pub enum TabError {
     AccountNotWritable,
     #[msg("stall is not active")]
     StallInactive,
+    // create_event limits (appended so earlier codes keep their numbers)
+    #[msg("settle_ts must be at most 7 days after end_ts")]
+    SettleDelayTooLong,
+    #[msg("end_ts must be at most 30 days from now")]
+    EventTooFarAhead,
+    #[msg("the mint has a freeze authority, which could lock the vault")]
+    MintHasFreezeAuthority,
 }
