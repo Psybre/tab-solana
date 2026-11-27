@@ -5,6 +5,8 @@ import {
   type PublicKey,
   type TransactionInstruction,
 } from "@solana/web3.js";
+import { waitForConfirmation } from "./confirm-signature";
+import { withTimeout } from "./with-timeout";
 
 export type SendTransaction = WalletContextState["sendTransaction"];
 
@@ -15,17 +17,12 @@ export async function sendInstructions(
   feePayer: PublicKey,
   instructions: TransactionInstruction[],
 ): Promise<string> {
-  const latest = await connection.getLatestBlockhash();
+  const latest = await withTimeout(connection.getLatestBlockhash());
   const transaction = new Transaction({ feePayer, ...latest }).add(
     ...instructions,
   );
+  // No timeout here: the person may take their time approving in the wallet.
   const signature = await sendTransaction(transaction, connection);
-  const { value } = await connection.confirmTransaction({
-    signature,
-    ...latest,
-  });
-  if (value.err) {
-    throw new Error(`The transaction failed: ${JSON.stringify(value.err)}`);
-  }
+  await waitForConfirmation(connection, signature, latest.lastValidBlockHeight);
   return signature;
 }

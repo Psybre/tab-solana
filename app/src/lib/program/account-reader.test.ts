@@ -5,6 +5,7 @@ import { createMemoryStore } from "../memory-store";
 import {
   AccountUnavailableError,
   readProgramAccount,
+  waitForAccount,
   type AccountReader,
 } from "./account-reader";
 
@@ -76,6 +77,47 @@ describe("readProgramAccount", () => {
     network.offline = true;
 
     await assert.rejects(read(reader), AccountUnavailableError);
+  });
+
+  it("still returns fresh data when the browser cannot save it", async () => {
+    const { reader } = setUp(accountOwnedBy(programId, "v1"));
+    reader.store.setItem = () => {
+      throw new Error("quota exceeded");
+    };
+
+    assert.equal(await read(reader), "v1");
+  });
+
+  it("does not remember that an account was missing", async () => {
+    const { network, reader } = setUp(null);
+    await read(reader);
+
+    network.offline = true;
+
+    await assert.rejects(read(reader), AccountUnavailableError);
+  });
+
+  it("keeps a seen account when a lagging node says it is missing", async () => {
+    const { network, reader } = setUp(accountOwnedBy(programId, "v1"));
+    await read(reader);
+
+    network.info = null;
+
+    assert.equal(await read(reader), "v1");
+  });
+
+  it("saves a new account once it shows up", async () => {
+    const { network, reader } = setUp(null);
+    const appear = setTimeout(
+      () => (network.info = accountOwnedBy(programId, "new")),
+      10,
+    );
+
+    await waitForAccount(reader, address, { attempts: 20, delayMs: 5 });
+    clearTimeout(appear);
+    network.offline = true;
+
+    assert.equal(await read(reader), "new");
   });
 
   it("treats a missing or foreign-owned account as not found", async () => {

@@ -2,9 +2,7 @@
 import { Buffer } from "buffer";
 import type { Connection, PublicKey } from "@solana/web3.js";
 import { readJson, writeJson, type KeyValueStore } from "../json-store";
-
-/** A flaky festival network must not leave the screen waiting forever. */
-const DEFAULT_TIMEOUT_MS = 6_000;
+import { withTimeout } from "../with-timeout";
 
 export interface AccountReader {
   connection: Pick<Connection, "getAccountInfo">;
@@ -22,60 +20,77 @@ export class AccountUnavailableError extends Error {
   }
 }
 
-interface CachedAccount {
-  /** Base64, or `null` when the account did not exist. */
-  data: string | null;
-}
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error("The network request timed out.")),
-      timeoutMs,
-    );
-    promise.then(resolve, reject).finally(() => clearTimeout(timer));
-  });
-}
-
 async function fetchProgramAccount(
   reader: AccountReader,
   address: PublicKey,
 ): Promise<Buffer | null> {
   const info = await withTimeout(
     reader.connection.getAccountInfo(address),
-    reader.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    reader.timeoutMs,
   );
   return info?.owner.equals(reader.programId) ? Buffer.from(info.data) : null;
+}
+
+function remember(store: KeyValueStore, key: string, data: Buffer): void {
+  try {
+    writeJson(store, key, data.toString("base64"));
+  } catch {
+    // Only the offline copy is lost; the fresh data is still good to use.
+  }
 }
 
 /**
  * Returns the account data, or `null` if the program has no such account.
  * Falls back to the saved copy when the network fails.
+ *
+ * Only accounts that exist are saved. The program never closes accounts, so a
+ * saved copy outranks a "not found" from a lagging node, and an old "not found"
+ * is never served offline.
  */
 export async function readProgramAccount(
   reader: AccountReader,
   address: PublicKey,
 ): Promise<Buffer | null> {
   const key = `tab:account:${address.toBase58()}`;
+  let missingOnline = false;
 
   if (!reader.isOffline()) {
-    let data: Buffer | null | undefined;
-    try {
-      data = await fetchProgramAccount(reader, address);
-    } catch {
-      data = undefined;
+    const fetched = await fetchProgramAccount(reader, address).catch(
+      () => undefined,
+    );
+    if (fetched) {
+      remember(reader.store, key, fetched);
+      return fetched;
     }
-    if (data !== undefined) {
-      writeJson(reader.store, key, {
-        data: data?.toString("base64") ?? null,
-      } satisfies CachedAccount);
-      return data;
-    }
+    missingOnline = fetched === null;
   }
 
-  const cached = readJson(reader.store, key, (value) => value as CachedAccount);
-  if (!cached) {
-    throw new AccountUnavailableError();
+  const saved = readJson(reader.store, key, (value) =>
+    Buffer.from(value as string, "base64"),
+  );
+  if (saved) {
+    return saved;
   }
-  return cached.data === null ? null : Buffer.from(cached.data, "base64");
+  if (missingOnline) {
+    return null;
+  }
+  throw new AccountUnavailableError();
+}
+
+/**
+ * Reads until a just-created account shows up, so that it gets saved before the
+ * signal can drop. Best effort: gives up quietly.
+ */
+export async function waitForAccount(
+  reader: AccountReader,
+  address: PublicKey,
+  { attempts = 5, delayMs = 1_000 } = {},
+): Promise<void> {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const data = await readProgramAccount(reader, address).catch(() => null);
+    if (data) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
 }
