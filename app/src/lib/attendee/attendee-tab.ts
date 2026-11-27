@@ -1,5 +1,6 @@
 /** Everything the attendee screen needs, readable online or from the cache. */
 import { findTabPda } from "@tab/sdk";
+import type { PublicKey } from "@solana/web3.js";
 import { PayloadError, type OrderPayload } from "../qr-payloads";
 import {
   AccountUnavailableError,
@@ -11,6 +12,7 @@ import {
   decodeStall,
   decodeTab,
   type EventAccount,
+  type StallAccount,
   type TabAccount,
 } from "../program/accounts";
 import type { TabProgram } from "../program/tab-program";
@@ -54,6 +56,19 @@ export interface ResolvedOrder {
   verified: boolean;
 }
 
+/** `null` if the account is something else, such as the event itself. */
+function tryDecodeStall(
+  program: TabProgram,
+  address: PublicKey,
+  data: Buffer,
+): StallAccount | null {
+  try {
+    return decodeStall(program, address, data);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The stall name in a QR code is untrusted: replace it with the registered one
  * whenever the stall account can be read.
@@ -73,7 +88,7 @@ export async function resolveOrderStall(
     throw error;
   }
 
-  const stall = data ? decodeStall(program, order.stall, data) : null;
+  const stall = data ? tryDecodeStall(program, order.stall, data) : null;
   if (!stall?.active || !stall.event.equals(order.event)) {
     throw new PayloadError("This stall is not registered for this event.");
   }

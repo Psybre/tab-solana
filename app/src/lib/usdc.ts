@@ -3,7 +3,10 @@ import { U64_MAX } from "@tab/sdk";
 const DECIMALS = 6;
 const BASE_UNITS_PER_USDC = 10n ** BigInt(DECIMALS);
 const MIN_SHOWN_DECIMALS = 2;
-const AMOUNT_PATTERN = new RegExp(`^(\\d+)(?:\\.(\\d{1,${DECIMALS}}))?$`);
+// A comma takes at most two decimals: "1,000" may well mean one thousand.
+const AMOUNT_PATTERN = new RegExp(
+  `^(\\d+)(?:\\.(\\d{1,${DECIMALS}})|,(\\d{1,2}))?$`,
+);
 
 /** Formats base units for people: `8`, `11.40`, `0.000001`. */
 export function formatUsdc(baseUnits: bigint): string {
@@ -26,12 +29,13 @@ export function formatUsdc(baseUnits: bigint): string {
  * Returns `null` unless it is a positive amount that fits in a u64.
  */
 export function parseUsdc(text: string): bigint | null {
-  const match = AMOUNT_PATTERN.exec(text.trim().replace(",", "."));
+  const match = AMOUNT_PATTERN.exec(text.trim());
   if (!match) {
     return null;
   }
 
-  const [, whole, fraction = ""] = match;
+  const [, whole, dotDecimals, commaDecimals] = match;
+  const fraction = dotDecimals ?? commaDecimals ?? "";
   const baseUnits =
     BigInt(whole) * BASE_UNITS_PER_USDC +
     BigInt(fraction.padEnd(DECIMALS, "0"));

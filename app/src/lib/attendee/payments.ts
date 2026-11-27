@@ -46,7 +46,8 @@ export function availableBalance(
 
 /** What limits a new payment, besides the order itself. */
 export interface SpendingContext {
-  tab: TabTotals;
+  /** `spendKey` is the only key stalls will accept for this tab. */
+  tab: TabTotals & { spendKey: PublicKey };
   /** The event's `settle_ts`; stalls cannot claim from then on. */
   settleTs: number;
   /** Current time in Unix seconds. */
@@ -99,7 +100,7 @@ export function signPayment(
   { tab, settleTs, now }: SpendingContext,
 ): VoucherPayload {
   const spendKey = loadSpendKey(store, scope);
-  if (!spendKey) {
+  if (!spendKey?.publicKey.equals(tab.spendKey)) {
     throw new Error("This phone does not have the spend key for this tab.");
   }
 

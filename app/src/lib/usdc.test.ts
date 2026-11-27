@@ -26,4 +26,10 @@ describe("parseUsdc", () => {
     }
     assert.equal(parseUsdc(`${U64_MAX}`), null);
   });
+
+  it("rejects a comma that could be a thousands separator", () => {
+    for (const text of ["1,000", "12,500", "1,000.50"]) {
+      assert.equal(parseUsdc(text), null, text);
+    }
+  });
 });
