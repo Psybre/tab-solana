@@ -12,7 +12,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-// Placeholder ID from the T00 bootstrap. T05 replaces it with the devnet deploy ID.
+// Program ID. Final: it is the ID of the devnet deploy keypair (see Anchor.toml).
 declare_id!("DCBHdiSrF1nxZS84hFKG4J5MVb6X7Hp5WoYev9skMQZV");
 
 // Entry points only (AGENTS.md section 3). There is deliberately no instruction
