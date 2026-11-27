@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { FlagLink } from "./flag-link";
-import { VIEWS } from "./views";
+import { VIEW_LIST } from "./views";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -13,7 +13,7 @@ export function BottomNav() {
       className="sticky bottom-0 border-t border-foreground/10 bg-background pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-md grid-cols-3">
-        {VIEWS.map(({ href, label }) => (
+        {VIEW_LIST.map(({ href, label }) => (
           <li key={href}>
             <FlagLink
               href={href}
