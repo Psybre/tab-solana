@@ -1,7 +1,7 @@
 [package]
 name = "tab"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "TAB: custody-free prepaid payments for events"
 edition.workspace = true
 rust-version.workspace = true
 
@@ -14,7 +14,7 @@ default = []
 cpi = ["no-entrypoint"]
 no-entrypoint = []
 no-log-ix-name = []
-idl-build = ["anchor-lang/idl-build"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 anchor-debug = []
 custom-heap = []
 custom-panic = []
@@ -22,6 +22,11 @@ custom-panic = []
 
 [dependencies]
 anchor-lang = "1.2.2"
+# Default features are needed so `anchor idl build` compiles (it references the
+# token_interface module). At runtime only the classic SPL Token program is
+# accepted: `Program<Token>` and `Account<TokenAccount>` check that owner, so
+# Token-2022 mints (and their transfer fees) are rejected.
+anchor-spl = "1.2.2"
 
 
 [lints.rust]
