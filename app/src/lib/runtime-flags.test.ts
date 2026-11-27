@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   NO_FLAGS,
   readRuntimeFlags,
+  resolveOffline,
   withRuntimeFlags,
 } from "./runtime-flags.ts";
 
@@ -20,6 +21,16 @@ describe("readRuntimeFlags", () => {
       readRuntimeFlags(new URLSearchParams("debug=true&offline=0")),
       NO_FLAGS,
     );
+  });
+});
+
+describe("resolveOffline", () => {
+  it("is offline when simulated or when the browser has no network", () => {
+    const simulated = { ...NO_FLAGS, offline: true };
+
+    assert.equal(resolveOffline(NO_FLAGS, true), false);
+    assert.equal(resolveOffline(simulated, true), true);
+    assert.equal(resolveOffline(NO_FLAGS, false), true);
   });
 });
 

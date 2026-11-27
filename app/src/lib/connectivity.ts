@@ -1,4 +1,4 @@
-import { readRuntimeFlags } from "./runtime-flags";
+import { readRuntimeFlags, resolveOffline } from "./runtime-flags";
 
 /**
  * Point-in-time check for non-React code. Reads the URL on every call so it
@@ -6,5 +6,5 @@ import { readRuntimeFlags } from "./runtime-flags";
  */
 export function isOfflineNow(): boolean {
   const params = new URLSearchParams(window.location.search);
-  return readRuntimeFlags(params).offline || !navigator.onLine;
+  return resolveOffline(readRuntimeFlags(params), navigator.onLine);
 }

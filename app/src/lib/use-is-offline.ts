@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { resolveOffline } from "./runtime-flags";
 import { useRuntimeFlags } from "./use-runtime-flags";
 
 function subscribeToConnectivity(onChange: () => void): () => void {
@@ -14,11 +15,11 @@ function subscribeToConnectivity(onChange: () => void): () => void {
 
 /** True when the browser has no network or `?offline=1` is set. */
 export function useIsOffline(): boolean {
-  const { offline: simulatedOffline } = useRuntimeFlags();
+  const flags = useRuntimeFlags();
   const browserOnline = useSyncExternalStore(
     subscribeToConnectivity,
     () => navigator.onLine,
     () => true,
   );
-  return simulatedOffline || !browserOnline;
+  return resolveOffline(flags, browserOnline);
 }

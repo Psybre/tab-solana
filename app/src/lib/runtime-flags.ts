@@ -21,6 +21,14 @@ export function readRuntimeFlags(
   };
 }
 
+/** The one definition of "offline": simulated by the flag or real. */
+export function resolveOffline(
+  flags: RuntimeFlags,
+  browserOnline: boolean,
+): boolean {
+  return flags.offline || !browserOnline;
+}
+
 /** Keeps the active flags when navigating to another in-app path. */
 export function withRuntimeFlags(path: string, flags: RuntimeFlags): string {
   const query = FLAG_NAMES.filter((name) => flags[name])
