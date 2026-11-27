@@ -2,7 +2,9 @@ use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use crate::constants::{EVENT_SEED, MAX_FEE_BPS};
+use crate::constants::{
+    EVENT_SEED, MAX_EVENT_HORIZON_SECS, MAX_FEE_BPS, MAX_SETTLE_DELAY_SECS,
+};
 use crate::errors::TabError;
 use crate::state::Event;
 
@@ -48,6 +50,25 @@ pub fn handle_create_event(
 ) -> Result<()> {
     require!(fee_bps <= MAX_FEE_BPS, TabError::FeeTooHigh);
     require!(end_ts < settle_ts, TabError::InvalidTimes);
+    // Attendees' only exit is `refund`, which opens at `settle_ts`: keep it close to
+    // the end of the event and not far in the future, so deposits cannot be locked.
+    let settle_delay = settle_ts
+        .checked_sub(end_ts)
+        .ok_or(TabError::MathOverflow)?;
+    require!(
+        settle_delay <= MAX_SETTLE_DELAY_SECS,
+        TabError::SettleDelayTooLong
+    );
+    let latest_end = Clock::get()?
+        .unix_timestamp
+        .checked_add(MAX_EVENT_HORIZON_SECS)
+        .ok_or(TabError::MathOverflow)?;
+    require!(end_ts <= latest_end, TabError::EventTooFarAhead);
+    // A freeze authority could freeze the vault and block every claim and refund.
+    require!(
+        ctx.accounts.mint.freeze_authority.is_none(),
+        TabError::MintHasFreezeAuthority
+    );
 
     let event = &mut ctx.accounts.event;
     event.organizer = ctx.accounts.organizer.key();

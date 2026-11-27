@@ -669,6 +669,21 @@
       "code": 6025,
       "name": "StallInactive",
       "msg": "stall is not active"
+    },
+    {
+      "code": 6026,
+      "name": "SettleDelayTooLong",
+      "msg": "settle_ts must be at most 7 days after end_ts"
+    },
+    {
+      "code": 6027,
+      "name": "EventTooFarAhead",
+      "msg": "end_ts must be at most 30 days from now"
+    },
+    {
+      "code": 6028,
+      "name": "MintHasFreezeAuthority",
+      "msg": "the mint has a freeze authority, which could lock the vault"
     }
   ],
   "types": [

@@ -135,7 +135,7 @@ One fee source only: `Event.fee_bps`. There is **no** per-stall percentage.
 
 | Instruction | Signer | Rule |
 | --- | --- | --- |
-| `create_event(event_id, fee_bps, end_ts, settle_ts)` | organizer | `fee_bps <= 1000`, `end_ts < settle_ts` |
+| `create_event(event_id, fee_bps, end_ts, settle_ts)` | organizer | `fee_bps <= 1000`, `end_ts < settle_ts`, `settle_ts - end_ts <= 7 days`, `end_ts <= now + 30 days`; the mint must have no freeze authority |
 | `register_stall(name)` | organizer | stall wallet passed as account |
 | `open_tab(amount, spend_key)` | attendee wallet (`owner`), plus `payer` for the Tab rent (may be the same key, or a sponsor) | `amount > 0`, only before `settle_ts`; transfers `amount` into the vault; one tab per (event, owner) |
 | `claim_vouchers(entries)` | stall wallet | only before `settle_ts`; see 4.4 |
