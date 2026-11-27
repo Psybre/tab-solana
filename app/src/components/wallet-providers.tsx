@@ -19,7 +19,8 @@ const CONNECTION_CONFIG: ConnectionConfig = {
 
 export function WalletProviders({ children }: { children: ReactNode }) {
   // Wallets that implement the Wallet Standard are detected automatically.
-  // The explicit Phantom adapter adds the deep link used by mobile browsers.
+  // The explicit Phantom adapter adds one case they miss: in iOS browsers,
+  // connecting opens this page inside the Phantom app.
   const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
 
   return (

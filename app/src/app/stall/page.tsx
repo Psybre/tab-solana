@@ -3,7 +3,7 @@ import { DebugPayloadPreview } from "@/components/debug-payload-preview";
 import { PageIntro } from "@/components/page-intro";
 import { VIEWS } from "@/components/views";
 
-export const metadata: Metadata = { title: VIEWS.stall.label };
+export const metadata: Metadata = { title: VIEWS.stall.title };
 
 export default function StallPage() {
   return (

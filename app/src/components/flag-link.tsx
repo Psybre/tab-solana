@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, type ComponentProps } from "react";
-import { NO_FLAGS, withRuntimeFlags } from "@/lib/runtime-flags";
+import { withRuntimeFlags } from "@/lib/runtime-flags";
 import { useRuntimeFlags } from "@/lib/use-runtime-flags";
 
 type FlagLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
@@ -17,9 +17,7 @@ function LinkWithActiveFlags({ href, ...props }: FlagLinkProps) {
 /** In-app link that keeps `?debug=1` and `?offline=1` across navigation. */
 export function FlagLink({ href, ...props }: FlagLinkProps) {
   return (
-    <Suspense
-      fallback={<Link {...props} href={withRuntimeFlags(href, NO_FLAGS)} />}
-    >
+    <Suspense fallback={<Link {...props} href={href} />}>
       <LinkWithActiveFlags {...props} href={href} />
     </Suspense>
   );
