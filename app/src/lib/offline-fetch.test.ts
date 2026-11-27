@@ -1,3 +1,4 @@
+import { Connection } from "@solana/web3.js";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createOfflineGuardedFetch, OfflineError } from "./offline-fetch.ts";
@@ -39,5 +40,15 @@ describe("createOfflineGuardedFetch", () => {
     await guarded("https://rpc.test/2");
 
     assert.deepEqual(requested, ["https://rpc.test/2"]);
+  });
+
+  it("blocks RPC calls made through a web3.js Connection", async () => {
+    const { requested, baseFetch } = createRecordingFetch();
+    const connection = new Connection("https://rpc.test", {
+      fetch: createOfflineGuardedFetch(() => true, baseFetch),
+    });
+
+    await assert.rejects(connection.getSlot(), OfflineError);
+    assert.deepEqual(requested, []);
   });
 });
