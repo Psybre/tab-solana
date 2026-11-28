@@ -225,26 +225,26 @@ export function DashboardView() {
     : 0;
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-6 lg:glass-panel lg:rounded-3xl lg:p-8">
       {/* Header */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              TAB Event Ledger
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              TAB <span className="font-normal text-white/70">Event Ledger</span>
             </h1>
             {data && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
                   data.totals.vaultMatchesLedger
-                    ? "border-[#14F195]/35 bg-[#14F195]/10 text-[#14F195]"
-                    : "border-amber-400/35 bg-amber-400/10 text-amber-300"
+                    ? "border-[#14F195]/40 bg-[#14F195]/14 text-[#14F195]"
+                    : "border-amber-400/40 bg-amber-400/14 text-amber-300"
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-2 w-2 rounded-full ${
                     data.totals.vaultMatchesLedger
-                      ? "bg-[#14F195]"
+                      ? "bg-[#14F195] shadow-[0_0_10px_#14F195]"
                       : "bg-amber-300"
                   }`}
                   aria-hidden="true"
@@ -317,68 +317,71 @@ export function DashboardView() {
             aria-label="Key metrics"
             className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
           >
-            <div className="glass-panel flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-white/50">
-                Total Deposited
-              </span>
-              <div className="font-mono text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-3xl">
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
                 {formatUsdc(data.totals.deposited)}{" "}
-                <span className="text-xs font-normal text-white/45 sm:text-sm">
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
                   USDC
                 </span>
               </div>
-              <a
-                href={explorerAddressUrl(data.event.vault)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-[11px] text-white/50 underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
-              >
-                Vault {formatUsdc(data.totals.vaultBalance)} USDC ↗
-              </a>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Total Deposited
+                </span>
+                <a
+                  href={explorerAddressUrl(data.event.vault)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[11px] text-white/45 underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
+                >
+                  Vault {formatUsdc(data.totals.vaultBalance)} USDC ↗
+                </a>
+              </div>
             </div>
 
-            <div className="glass-panel flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-white/50">
-                Claimed Sales
-              </span>
-              <div className="font-mono text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-3xl">
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
                 {formatUsdc(data.totals.claimed)}{" "}
-                <span className="text-xs font-normal text-white/45 sm:text-sm">
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
                   USDC
                 </span>
               </div>
-              <span className="font-mono text-[11px] tabular-nums text-white/50">
-                Net stalls: {formatUsdc(data.totals.stallNet)} USDC
-              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Claimed Sales
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  Net stalls: {formatUsdc(data.totals.stallNet)} USDC
+                </span>
+              </div>
             </div>
 
-            <div className="glass-panel flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-white/50">
-                Festival Fees
-              </span>
-              <div className="font-mono text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-3xl">
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
                 {formatUsdc(data.totals.fees)}{" "}
-                <span className="text-xs font-normal text-white/45 sm:text-sm">
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
                   USDC
                 </span>
               </div>
-              <span className="font-mono text-[11px] tabular-nums text-white/50">
-                {formatBps(data.event.feeBps)} split on claim
-              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Festival Fees
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  {formatBps(data.event.feeBps)} split on claim
+                </span>
+              </div>
             </div>
 
             <div
-              className={`glass-panel flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5 ${
+              className={`glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5 ${
                 data.totals.shortfall > 0n
                   ? "border-amber-400/40 bg-amber-500/[0.08]"
                   : ""
               }`}
             >
-              <span className="text-[11px] font-medium uppercase tracking-wider text-white/50">
-                {data.totals.shortfall > 0n ? "Shortfall" : "Refundable"}
-              </span>
               <div
-                className={`font-mono text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${
+                className={`font-mono text-2xl font-bold tracking-tight tabular-nums sm:text-[26px] ${
                   data.totals.shortfall > 0n
                     ? "text-amber-300"
                     : "text-[#14F195]"
@@ -389,15 +392,20 @@ export function DashboardView() {
                     ? data.totals.shortfall
                     : data.totals.remainingInVault,
                 )}{" "}
-                <span className="text-xs font-normal text-white/45 sm:text-sm">
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
                   USDC
                 </span>
               </div>
-              <span className="font-mono text-[11px] tabular-nums text-white/50">
-                {data.totals.shortfall > 0n
-                  ? `In vault: ${formatUsdc(data.totals.remainingInVault)} USDC`
-                  : `${openTabsCount} open ${openTabsCount === 1 ? "tab" : "tabs"} · 0 shortfall`}
-              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  {data.totals.shortfall > 0n ? "Shortfall" : "Refundable"}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  {data.totals.shortfall > 0n
+                    ? `In vault: ${formatUsdc(data.totals.remainingInVault)} USDC`
+                    : `${openTabsCount} open ${openTabsCount === 1 ? "tab" : "tabs"} · 0 shortfall`}
+                </span>
+              </div>
             </div>
           </section>
 
