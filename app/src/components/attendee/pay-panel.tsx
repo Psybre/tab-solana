@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { ResolvedOrder } from "@/lib/attendee/attendee-tab";
 import type { StallPayment } from "@/lib/attendee/attendee-store";
 import { serializeVoucher, type VoucherPayload } from "@/lib/qr-payloads";
@@ -25,6 +25,13 @@ type Step =
   | { name: "confirm"; resolved: ResolvedOrder }
   | { name: "voucher"; shown: ShownVoucher };
 
+function orderFromUrl(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return new URLSearchParams(window.location.search).get("order");
+}
+
 interface PayPanelProps {
   payments: StallPayment[];
   /** Validates a scanned order; throws with a message for the user. */
@@ -39,9 +46,33 @@ export function PayPanel({
   onConfirm,
   onShowAgain,
 }: PayPanelProps) {
-  const [step, setStep] = useState<Step>({ name: "idle" });
+  // An order QR scanned with the phone camera opens /attendee?order=<json>.
+  const [linkedOrder] = useState(orderFromUrl);
+  const [step, setStep] = useState<Step>(() =>
+    linkedOrder ? { name: "checking" } : { name: "idle" },
+  );
   const [error, setError] = useState<string | null>(null);
   const goHome = () => setStep({ name: "idle" });
+  const checkLinkedOrder = useEffectEvent((payload: string) => {
+    onOrder(payload).then(
+      (resolved) => setStep({ name: "confirm", resolved }),
+      (cause: unknown) => {
+        goHome();
+        setError((cause as Error).message);
+      },
+    );
+  });
+
+  useEffect(() => {
+    if (!linkedOrder) {
+      return;
+    }
+    // Drop it from the address bar so a reload does not ask to pay again.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("order");
+    window.history.replaceState(null, "", url);
+    checkLinkedOrder(linkedOrder);
+  }, [linkedOrder]);
 
   async function handlePayload(payload: string) {
     setError(null);
