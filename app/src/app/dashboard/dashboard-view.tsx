@@ -580,26 +580,26 @@ export function DashboardView() {
                   tabIndex={0}
                   role="region"
                   aria-labelledby="tabs-table-caption"
-                  className={styles.tableWrapper}
+                  className={`glass-panel overflow-auto rounded-2xl ${styles.tableWrapper}`}
                 >
-                  <table className={styles.table}>
+                  <table className={`w-full border-separate border-spacing-0 text-xs sm:text-[13px] ${styles.table}`}>
                     <caption id="tabs-table-caption" className="sr-only">
                       Attendee tab deposits, claimed amounts, remaining
                       balances, and status
                     </caption>
-                    <thead>
+                    <thead className="sticky top-0 z-10 bg-[#0c0e16]/95 backdrop-blur-md">
                       <tr>
-                        <th scope="col">Attendee</th>
-                        <th scope="col">Deposited</th>
-                        <th scope="col">Claimed</th>
-                        <th scope="col">Balance</th>
-                        <th scope="col">Status</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Attendee</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Deposited</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Claimed</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Balance</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.tabs.map((tab) => (
-                        <tr key={tab.address}>
-                          <th scope="row">
+                        <tr key={tab.address} className="transition-colors hover:bg-white/[0.03]">
+                          <th scope="row" className="border-b border-white/[0.06] px-4 py-3 text-left font-medium whitespace-nowrap">
                             <a
                               href={explorerAddressUrl(tab.owner)}
                               target="_blank"
@@ -609,13 +609,13 @@ export function DashboardView() {
                               {shortAddress(tab.owner)}
                             </a>
                           </th>
-                          <td className="font-mono">
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono tabular-nums text-white/85 whitespace-nowrap">
                             {formatUsdc(tab.deposited)} USDC
                           </td>
-                          <td className="font-mono">
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono tabular-nums text-white/85 whitespace-nowrap">
                             {formatUsdc(tab.claimedTotal)} USDC
                           </td>
-                          <td className="font-mono font-medium">
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono font-medium tabular-nums whitespace-nowrap">
                             {tab.refunded ? (
                               <span className="text-white/45">
                                 0 ({formatUsdc(tab.refundedAmount)} back)
@@ -626,7 +626,7 @@ export function DashboardView() {
                               </span>
                             )}
                           </td>
-                          <td>
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right whitespace-nowrap">
                             {tab.refunded ? (
                               <span className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/60">
                                 Refunded
