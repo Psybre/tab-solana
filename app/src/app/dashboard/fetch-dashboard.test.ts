@@ -3,8 +3,8 @@ import idl from "@tab/idl";
 import { encodeU64LE } from "@tab/sdk";
 import { Buffer } from "buffer";
 import { describe, expect, it } from "vitest";
-import { PROGRAM_ID } from "@/lib/config";
-import { createTabProgram } from "@/lib/program/tab-program";
+import { PROGRAM_ID } from "../../lib/config";
+import { createTabProgram } from "../../lib/program/tab-program";
 import { extractShortfallsFromLogs } from "./fetch-dashboard";
 
 describe("extractShortfallsFromLogs", () => {

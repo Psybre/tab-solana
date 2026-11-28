@@ -45,8 +45,16 @@ export function DepositForm({ settleTs, onDeposit }: DepositFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Open your tab</h2>
+    <form
+      onSubmit={handleSubmit}
+      className="glass-panel-aurora flex flex-col gap-4 rounded-3xl p-5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-white">Open your tab</h2>
+        <span className="rounded-full border border-[#14F195]/30 bg-[#14F195]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#14F195]">
+          0 SOL gas
+        </span>
+      </div>
       {/* Shown before depositing: the money stays in the vault until then. */}
       <Notice>
         Stalls can charge your tab until {formatDateTime(settleTs)}. From then

@@ -13,8 +13,7 @@ import styles from "./dashboard.module.css";
 import { fetchDashboardData } from "./fetch-dashboard";
 import type { DashboardData, StallSummary } from "./types";
 
-const EXPLORER_CLUSTER =
-  process.env.NEXT_PUBLIC_CLUSTER || "devnet";
+const EXPLORER_CLUSTER = process.env.NEXT_PUBLIC_CLUSTER || "devnet";
 
 function explorerAddressUrl(address: string): string {
   return `https://explorer.solana.com/address/${address}?cluster=${EXPLORER_CLUSTER}`;
@@ -55,20 +54,27 @@ function formatUpdatedTime(timestampMs: number): string {
 
 function LoadingSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading dashboard">
-      <div className="h-40 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
-      <div className="grid grid-cols-2 gap-3">
-        <div className="h-20 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
-        <div className="h-20 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
-        <div className="h-20 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
-        <div className="h-20 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
+    <div
+      className="flex flex-col gap-5"
+      aria-busy="true"
+      aria-label="Loading dashboard"
+    >
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="glass-panel h-28 animate-pulse rounded-2xl" />
+        <div className="glass-panel h-28 animate-pulse rounded-2xl" />
+        <div className="glass-panel h-28 animate-pulse rounded-2xl" />
+        <div className="glass-panel h-28 animate-pulse rounded-2xl" />
       </div>
-      <div className="h-32 animate-pulse rounded-xl border border-foreground/10 bg-foreground/[0.04]" />
+      <div className="glass-panel h-28 animate-pulse rounded-2xl" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="glass-panel h-52 animate-pulse rounded-2xl lg:col-span-5" />
+        <div className="glass-panel h-52 animate-pulse rounded-2xl lg:col-span-7" />
+      </div>
     </div>
   );
 }
 
-function StallRow({
+function StallCard({
   stall,
   maxGross,
 }: {
@@ -78,33 +84,35 @@ function StallRow({
   const barWidth = maxGross > 0n ? ratioPercent(stall.grossClaimed, maxGross) : 0;
 
   return (
-    <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+    <li className="glass-panel flex flex-col gap-3 rounded-2xl p-4 transition-colors hover:border-white/15">
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-medium">{stall.name}</span>
+          <span className="truncate text-sm font-semibold text-white">
+            {stall.name}
+          </span>
           {!stall.active && (
-            <span className="shrink-0 rounded bg-foreground/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground/60">
+            <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/55">
               Inactive
             </span>
           )}
         </div>
-        <div className="shrink-0 font-mono text-sm font-semibold tabular-nums">
+        <div className="shrink-0 font-mono text-sm font-semibold text-[#14F195] tabular-nums">
           {formatUsdc(stall.grossClaimed)}{" "}
-          <span className="text-xs font-normal text-foreground/55">USDC</span>
+          <span className="text-xs font-normal text-white/50">USDC</span>
         </div>
       </div>
 
       <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]"
         aria-hidden="true"
       >
         <div
-          className="h-full rounded-full bg-foreground transition-all duration-300"
+          className="solana-gradient-bg h-full rounded-full transition-all duration-300"
           style={{ width: `${barWidth}%` }}
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-foreground/60">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-white/55">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono tabular-nums">
           <span>Net {formatUsdc(stall.netReceived)}</span>
           <span aria-hidden="true">·</span>
@@ -116,7 +124,7 @@ function StallRow({
           {stall.shortfall > 0n && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="font-medium text-amber-700 dark:text-amber-400">
+              <span className="font-medium text-amber-300">
                 Shortfall {formatUsdc(stall.shortfall)}
               </span>
             </>
@@ -126,9 +134,9 @@ function StallRow({
           href={explorerAddressUrl(stall.address)}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-mono text-[11px] text-foreground/55 underline decoration-foreground/25 underline-offset-2 hover:text-foreground"
+          className="font-mono text-[11px] text-white/45 underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
         >
-          {shortAddress(stall.address)}
+          {shortAddress(stall.address)} ↗
         </a>
       </div>
     </li>
@@ -218,36 +226,82 @@ export function DashboardView() {
     : 0;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="text-sm text-foreground/65">
-            Live devnet ledger for this event.
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/dashboard/entrance-qr"
-              className="min-h-9 inline-flex items-center rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:bg-foreground/5"
-            >
-              Entrance QR
-            </Link>
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={isOffline || loading || refreshing}
-              className="min-h-9 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:bg-foreground/5 disabled:opacity-40"
-            >
-              {refreshing ? "Refreshing…" : "Refresh"}
-            </button>
+    <div className="flex w-full flex-col gap-6 lg:glass-panel lg:rounded-3xl lg:p-8">
+      {/* Header */}
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              TAB <span className="font-normal text-white/70">Event Ledger</span>
+            </h1>
+            {data && (
+              <span
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
+                  data.totals.vaultMatchesLedger
+                    ? "border-[#14F195]/40 bg-[#14F195]/14 text-[#14F195]"
+                    : "border-amber-400/40 bg-amber-400/14 text-amber-300"
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    data.totals.vaultMatchesLedger
+                      ? "bg-[#14F195] shadow-[0_0_10px_#14F195]"
+                      : "bg-amber-300"
+                  }`}
+                  aria-hidden="true"
+                />
+                {data.totals.vaultMatchesLedger
+                  ? "Vault Verified"
+                  : "Vault Mismatch"}
+              </span>
+            )}
           </div>
+          {data ? (
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/55">
+              <span className="font-medium text-white/85">
+                {settled ? "Refunds open" : "Claims open"}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {settled ? "Settled" : "Refunds"}{" "}
+                {formatDateTime(data.event.settleTs)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <a
+                href={explorerAddressUrl(data.event.address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[11px] underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
+              >
+                Event {shortAddress(data.event.address)} ↗
+              </a>
+            </div>
+          ) : (
+            <p className="text-sm text-white/55">
+              Live on-chain vault, stall claims and attendee balances.
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-2.5">
           {data && (
-            <span className="font-mono text-[11px] tabular-nums text-foreground/50">
+            <span className="hidden font-mono text-[11px] tabular-nums text-white/45 sm:inline">
               Updated {formatUpdatedTime(data.fetchedAt)}
             </span>
           )}
+          <Link
+            href="/dashboard/entrance-qr"
+            className="min-h-9 inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-[#9945FF]/60 hover:bg-white/[0.09]"
+          >
+            Entrance QR
+          </Link>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isOffline || loading || refreshing}
+            className="min-h-9 cursor-pointer rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-[#14F195]/55 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {refreshing ? "Refreshing…" : "Refresh"}
+          </button>
         </div>
       </header>
 
@@ -258,391 +312,353 @@ export function DashboardView() {
         </Notice>
       )}
 
-      {error && (
-        <Notice tone="error">
-          {error}
-        </Notice>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
 
       {loading && !data ? (
         <LoadingSkeleton />
       ) : data ? (
         <>
-          {/* Event status bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-foreground/65">
-            <div className="flex items-center gap-2">
-              <span
-                className={`inline-block h-2 w-2 rounded-full ${
-                  settled ? "bg-foreground/40" : "bg-emerald-500"
-                }`}
-                aria-hidden="true"
-              />
-              <span className="font-medium text-foreground">
-                {settled ? "Refunds open" : "Claims open"}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {settled ? "Settled" : "Refunds"} {formatDateTime(data.event.settleTs)}
-              </span>
-            </div>
-            <a
-              href={explorerAddressUrl(data.event.address)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[11px] underline decoration-foreground/25 underline-offset-2 hover:text-foreground"
-            >
-              Event {shortAddress(data.event.address)} ↗
-            </a>
-          </div>
-
-          {/* Vault Ledger Hero */}
+          {/* KPI Glass Grid */}
           <section
-            aria-label="Event vault summary"
-            className="flex flex-col gap-4 rounded-xl border border-foreground/12 bg-foreground/[0.025] p-4"
+            aria-label="Key metrics"
+            className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
           >
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-foreground/55">
-                Total Deposited
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight">
-                  {formatUsdc(data.totals.deposited)}
-                </span>
-                <span className="text-sm text-foreground/55">USDC</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <div
-                className="flex h-2 w-full overflow-hidden rounded-full bg-foreground/10"
-                role="img"
-                aria-label={`Deposited funds breakdown: ${claimedPct.toFixed(0)}% claimed, ${vaultPct.toFixed(0)}% in vault, ${refundedPct.toFixed(0)}% refunded`}
-              >
-                {claimedPct > 0 && (
-                  <div
-                    className="h-full bg-foreground"
-                    style={{ width: `${claimedPct}%` }}
-                  />
-                )}
-                {vaultPct > 0 && (
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-emerald-500"
-                    style={{ width: `${vaultPct}%` }}
-                  />
-                )}
-                {refundedPct > 0 && (
-                  <div
-                    className="h-full bg-foreground/35"
-                    style={{ width: `${refundedPct}%` }}
-                  />
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/65">
-                <span className="flex items-center gap-1.5 font-mono tabular-nums">
-                  <span className="inline-block h-2 w-2 rounded-full bg-foreground" />
-                  Claimed {formatUsdc(data.totals.claimed)}
-                </span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums">
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-500" />
-                  In vault {formatUsdc(data.totals.remainingInVault)}
-                </span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums">
-                  <span className="inline-block h-2 w-2 rounded-full bg-foreground/35" />
-                  Refunded {formatUsdc(data.totals.refunded)}
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
+                {formatUsdc(data.totals.deposited)}{" "}
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
+                  USDC
                 </span>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-foreground/10 pt-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-foreground/60">Vault balance:</span>
-                <span className="font-mono font-medium tabular-nums">
-                  {formatUsdc(data.totals.vaultBalance)} USDC
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Total Deposited
                 </span>
-                <span
-                  className={
-                    data.totals.vaultMatchesLedger
-                      ? "text-emerald-700 dark:text-emerald-400"
-                      : "text-amber-700 dark:text-amber-400"
-                  }
+                <a
+                  href={explorerAddressUrl(data.event.vault)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[11px] text-white/45 underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
                 >
-                  {data.totals.vaultMatchesLedger
-                    ? "· Verified"
-                    : "· Differs from tabs"}
+                  Vault {formatUsdc(data.totals.vaultBalance)} USDC ↗
+                </a>
+              </div>
+            </div>
+
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
+                {formatUsdc(data.totals.claimed)}{" "}
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
+                  USDC
                 </span>
               </div>
-              <a
-                href={explorerAddressUrl(data.event.vault)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-[11px] text-foreground/55 underline decoration-foreground/25 underline-offset-2 hover:text-foreground"
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Claimed Sales
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  Net stalls: {formatUsdc(data.totals.stallNet)} USDC
+                </span>
+              </div>
+            </div>
+
+            <div className="glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5">
+              <div className="font-mono text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[26px]">
+                {formatUsdc(data.totals.fees)}{" "}
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
+                  USDC
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  Festival Fees
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  {formatBps(data.event.feeBps)} split on claim
+                </span>
+              </div>
+            </div>
+
+            <div
+              className={`glass-kpi flex flex-col justify-between gap-2 rounded-2xl p-4 sm:p-5 ${
+                data.totals.shortfall > 0n
+                  ? "border-amber-400/40 bg-amber-500/[0.08]"
+                  : ""
+              }`}
+            >
+              <div
+                className={`font-mono text-2xl font-bold tracking-tight tabular-nums sm:text-[26px] ${
+                  data.totals.shortfall > 0n
+                    ? "text-amber-300"
+                    : "text-[#14F195]"
+                }`}
               >
-                Vault ↗
-              </a>
+                {formatUsdc(
+                  data.totals.shortfall > 0n
+                    ? data.totals.shortfall
+                    : data.totals.remainingInVault,
+                )}{" "}
+                <span className="text-xs font-medium text-white/45 sm:text-sm">
+                  USDC
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-white/60">
+                  {data.totals.shortfall > 0n ? "Shortfall" : "Refundable"}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-white/45">
+                  {data.totals.shortfall > 0n
+                    ? `In vault: ${formatUsdc(data.totals.remainingInVault)} USDC`
+                    : `${openTabsCount} open ${openTabsCount === 1 ? "tab" : "tabs"} · 0 shortfall`}
+                </span>
+              </div>
             </div>
           </section>
 
-          {/* Key Metrics 2x2 */}
-          <section aria-label="Key metrics" className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-foreground/55">
-                Claimed Sales
+          {/* Pool Utilization Bar (Solana Aurora) */}
+          <section
+            aria-label="Pool utilization"
+            className="glass-panel-aurora flex flex-col gap-3.5 rounded-2xl p-4 sm:p-5"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-sm font-medium text-white">
+                Festival Pool Utilization
               </span>
-              <span className="font-mono text-lg font-semibold tabular-nums">
-                {formatUsdc(data.totals.claimed)}{" "}
-                <span className="text-xs font-normal text-foreground/55">
-                  USDC
-                </span>
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-foreground/55">
-                Net stalls: {formatUsdc(data.totals.stallNet)}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-foreground/55">
-                Festival Fees
-              </span>
-              <span className="font-mono text-lg font-semibold tabular-nums">
-                {formatUsdc(data.totals.fees)}{" "}
-                <span className="text-xs font-normal text-foreground/55">
-                  USDC
-                </span>
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-foreground/55">
-                {formatBps(data.event.feeBps)} split on claim
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-foreground/55">
-                Refundable
-              </span>
-              <span className="font-mono text-lg font-semibold tabular-nums">
-                {formatUsdc(data.totals.remainingInVault)}{" "}
-                <span className="text-xs font-normal text-foreground/55">
-                  USDC
-                </span>
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-foreground/55">
-                {openTabsCount} open {openTabsCount === 1 ? "tab" : "tabs"}
+              <span className="font-mono text-xs tabular-nums text-white/65">
+                {formatUsdc(data.totals.claimed)} /{" "}
+                {formatUsdc(data.totals.deposited)} USDC claimed (
+                {claimedPct.toFixed(0)}%)
               </span>
             </div>
 
             <div
-              className={`flex flex-col gap-1 rounded-xl border p-3.5 ${
-                data.totals.shortfall > 0n
-                  ? "border-amber-500/40 bg-amber-500/[0.06]"
-                  : "border-foreground/10"
-              }`}
+              className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/10"
+              role="img"
+              aria-label={`Deposited funds breakdown: ${claimedPct.toFixed(0)}% claimed, ${vaultPct.toFixed(0)}% in vault, ${refundedPct.toFixed(0)}% refunded`}
             >
-              <span className="text-[11px] font-medium uppercase tracking-wider text-foreground/55">
-                Shortfall
-              </span>
-              <span
-                className={`font-mono text-lg font-semibold tabular-nums ${
-                  data.totals.shortfall > 0n
-                    ? "text-amber-700 dark:text-amber-400"
-                    : ""
-                }`}
-              >
-                {formatUsdc(data.totals.shortfall)}{" "}
-                <span className="text-xs font-normal text-foreground/55">
-                  USDC
+              {claimedPct > 0 && (
+                <div
+                  className="solana-gradient-bg h-full transition-all duration-500"
+                  style={{ width: `${claimedPct}%` }}
+                />
+              )}
+              {vaultPct > 0 && (
+                <div
+                  className="h-full bg-[#14F195]/30 transition-all duration-500"
+                  style={{ width: `${vaultPct}%` }}
+                />
+              )}
+              {refundedPct > 0 && (
+                <div
+                  className="h-full bg-white/30 transition-all duration-500"
+                  style={{ width: `${refundedPct}%` }}
+                />
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-white/60">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
+                <span className="flex items-center gap-1.5">
+                  <span className="solana-gradient-bg inline-block h-2 w-2 rounded-full" />
+                  Claimed {formatUsdc(data.totals.claimed)}
                 </span>
-              </span>
-              <span className="text-[11px] text-foreground/55">
-                {data.totals.shortfall > 0n
-                  ? "Unpaid overspend"
-                  : data.shortfallsIncomplete
-                    ? "Recent logs partial"
-                    : "All claims covered"}
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 rounded-full bg-[#14F195]/60" />
+                  In vault {formatUsdc(data.totals.remainingInVault)}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 rounded-full bg-white/35" />
+                  Refunded {formatUsdc(data.totals.refunded)}
+                </span>
+              </div>
+              <span className="text-[11px] text-white/45">
+                Offline vouchers appear once claimed on-chain
               </span>
             </div>
           </section>
 
-          <p className="border-l-2 border-foreground/20 pl-3 text-xs leading-relaxed text-foreground/65">
-            Vouchers held offline on stall phones are not visible on-chain until
-            claimed. This ledger shows claimed totals and emitted{" "}
-            <span className="font-mono">Shortfall</span> events.
-          </p>
-
-          {/* Stall Sales */}
-          <section aria-labelledby="stalls-heading" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between">
-              <h2
-                id="stalls-heading"
-                className="text-sm font-semibold uppercase tracking-wider text-foreground/70"
-              >
-                Sales by Stall
-              </h2>
-              <span className="font-mono text-xs tabular-nums text-foreground/50">
-                {data.stalls.length}{" "}
-                {data.stalls.length === 1 ? "stall" : "stalls"}
-              </span>
-            </div>
-
-            {data.stalls.length === 0 ? (
-              <p className="rounded-xl border border-foreground/10 p-4 text-sm text-foreground/60">
-                No stalls registered for this event yet.
-              </p>
-            ) : (
-              <ul className="divide-y divide-foreground/10 rounded-xl border border-foreground/10 px-4 py-1">
-                {data.stalls.map((stall) => (
-                  <StallRow
-                    key={stall.address}
-                    stall={stall}
-                    maxGross={maxStallGross}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* Shortfall Events */}
-          {(data.shortfalls.length > 0 || data.shortfallsIncomplete) && (
+          {/* Main 2-column grid on desktop */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Live Stalls */}
             <section
-              aria-labelledby="shortfalls-heading"
-              className="flex flex-col gap-3"
+              aria-labelledby="stalls-heading"
+              className="flex flex-col gap-3 lg:col-span-5"
             >
               <div className="flex items-baseline justify-between">
                 <h2
-                  id="shortfalls-heading"
-                  className="text-sm font-semibold uppercase tracking-wider text-foreground/70"
+                  id="stalls-heading"
+                  className="text-sm font-semibold tracking-wide text-white"
                 >
-                  Shortfall Events
+                  Live Stalls
                 </h2>
-                <span className="font-mono text-xs tabular-nums text-foreground/50">
-                  {data.shortfalls.length} logged
+                <span className="font-mono text-xs tabular-nums text-white/45">
+                  {data.stalls.length}{" "}
+                  {data.stalls.length === 1 ? "stall" : "stalls"}
                 </span>
               </div>
 
-              {data.shortfallsIncomplete && (
-                <Notice tone="info">
-                  Only the most recent event transactions were scanned for{" "}
-                  <code>Shortfall</code> logs (devnet RPC limit).
-                </Notice>
-              )}
-
-              {data.shortfalls.length > 0 && (
-                <ul className="divide-y divide-amber-500/20 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] px-4 py-1">
-                  {data.shortfalls.map((item, idx) => (
-                    <li
-                      key={`${item.signature}-${idx}`}
-                      className="flex items-center justify-between gap-3 py-3 text-xs"
-                    >
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate font-medium">
-                          {stallNameByAddress.get(item.stall) ??
-                            shortAddress(item.stall)}
-                        </span>
-                        <span className="font-mono text-[11px] text-foreground/60">
-                          Tab {shortAddress(item.tab)}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-0.5">
-                        <span className="font-mono font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-                          -{formatUsdc(item.missing)} USDC
-                        </span>
-                        <a
-                          href={explorerTxUrl(item.signature)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[11px] text-foreground/55 underline decoration-foreground/25 underline-offset-2 hover:text-foreground"
-                        >
-                          Tx {shortAddress(item.signature)} ↗
-                        </a>
-                      </div>
-                    </li>
+              {data.stalls.length === 0 ? (
+                <p className="glass-panel rounded-2xl p-4 text-sm text-white/55">
+                  No stalls registered for this event yet.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {data.stalls.map((stall) => (
+                    <StallCard
+                      key={stall.address}
+                      stall={stall}
+                      maxGross={maxStallGross}
+                    />
                   ))}
                 </ul>
               )}
+
+              {(data.shortfalls.length > 0 || data.shortfallsIncomplete) && (
+                <div className="mt-2 flex flex-col gap-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300/90">
+                      Shortfall Events
+                    </h3>
+                    <span className="font-mono text-xs tabular-nums text-white/45">
+                      {data.shortfalls.length} logged
+                    </span>
+                  </div>
+
+                  {data.shortfallsIncomplete && (
+                    <Notice tone="info">
+                      Scanned the latest 30 event transactions for{" "}
+                      <code>Shortfall</code> logs.
+                    </Notice>
+                  )}
+
+                  {data.shortfalls.length > 0 && (
+                    <ul className="divide-y divide-amber-400/15 rounded-2xl border border-amber-400/30 bg-amber-500/[0.06] px-4 py-1 backdrop-blur-md">
+                      {data.shortfalls.map((item, idx) => (
+                        <li
+                          key={`${item.signature}-${idx}`}
+                          className="flex items-center justify-between gap-3 py-3 text-xs"
+                        >
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span className="truncate font-medium text-white">
+                              {stallNameByAddress.get(item.stall) ??
+                                shortAddress(item.stall)}
+                            </span>
+                            <span className="font-mono text-[11px] text-white/55">
+                              Tab {shortAddress(item.tab)}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-0.5">
+                            <span className="font-mono font-semibold text-amber-300 tabular-nums">
+                              -{formatUsdc(item.missing)} USDC
+                            </span>
+                            <a
+                              href={explorerTxUrl(item.signature)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-[11px] text-white/50 underline decoration-white/20 underline-offset-2 hover:text-white"
+                            >
+                              Tx {shortAddress(item.signature)} ↗
+                            </a>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </section>
-          )}
 
-          {/* Attendee Tabs Table */}
-          <section aria-labelledby="tabs-heading" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between">
-              <h2
-                id="tabs-heading"
-                className="text-sm font-semibold uppercase tracking-wider text-foreground/70"
-              >
-                Attendee Tabs
-              </h2>
-              <span className="font-mono text-xs tabular-nums text-foreground/50">
-                {data.tabs.length} {data.tabs.length === 1 ? "tab" : "tabs"}
-              </span>
-            </div>
+            {/* Attendee Tabs Table */}
+            <section
+              aria-labelledby="tabs-heading"
+              className="flex flex-col gap-3 lg:col-span-7"
+            >
+              <div className="flex items-baseline justify-between">
+                <h2
+                  id="tabs-heading"
+                  className="text-sm font-semibold tracking-wide text-white"
+                >
+                  Attendee Tabs
+                </h2>
+                <span className="font-mono text-xs tabular-nums text-white/45">
+                  {data.tabs.length} {data.tabs.length === 1 ? "tab" : "tabs"}
+                </span>
+              </div>
 
-            {data.tabs.length === 0 ? (
-              <p className="rounded-xl border border-foreground/10 p-4 text-sm text-foreground/60">
-                No attendee tabs opened yet.
-              </p>
-            ) : (
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="tabs-table-caption"
-                className={styles.tableWrapper}
-              >
-                <table className={styles.table}>
-                  <caption id="tabs-table-caption" className="sr-only">
-                    Attendee tab deposits, claimed amounts, and remaining
-                    balances
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Attendee</th>
-                      <th scope="col">Deposited</th>
-                      <th scope="col">Claimed</th>
-                      <th scope="col">Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.tabs.map((tab) => (
-                      <tr key={tab.address}>
-                        <th scope="row">
-                          <div className="flex items-center gap-1.5">
+              {data.tabs.length === 0 ? (
+                <p className="glass-panel rounded-2xl p-4 text-sm text-white/55">
+                  No attendee tabs opened yet.
+                </p>
+              ) : (
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="tabs-table-caption"
+                  className={`glass-panel overflow-auto rounded-2xl ${styles.tableWrapper}`}
+                >
+                  <table className={`w-full border-separate border-spacing-0 text-xs sm:text-[13px] ${styles.table}`}>
+                    <caption id="tabs-table-caption" className="sr-only">
+                      Attendee tab deposits, claimed amounts, remaining
+                      balances, and status
+                    </caption>
+                    <thead className="sticky top-0 z-10 bg-[#0c0e16]/95 backdrop-blur-md">
+                      <tr>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Attendee</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Deposited</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Claimed</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Balance</th>
+                        <th scope="col" className="border-b border-white/10 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-white/50 whitespace-nowrap">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.tabs.map((tab) => (
+                        <tr key={tab.address} className="transition-colors hover:bg-white/[0.03]">
+                          <th scope="row" className="border-b border-white/[0.06] px-4 py-3 text-left font-medium whitespace-nowrap">
                             <a
                               href={explorerAddressUrl(tab.owner)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-mono text-xs underline decoration-foreground/25 underline-offset-2 hover:text-foreground"
+                              className="font-mono text-xs text-white/90 underline decoration-white/20 underline-offset-2 hover:text-[#14F195]"
                             >
                               {shortAddress(tab.owner)}
                             </a>
-                            {tab.refunded && (
-                              <span className="rounded bg-foreground/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground/65">
-                                Refunded
+                          </th>
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono tabular-nums text-white/85 whitespace-nowrap">
+                            {formatUsdc(tab.deposited)} USDC
+                          </td>
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono tabular-nums text-white/85 whitespace-nowrap">
+                            {formatUsdc(tab.claimedTotal)} USDC
+                          </td>
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right font-mono font-medium tabular-nums whitespace-nowrap">
+                            {tab.refunded ? (
+                              <span className="text-white/45">
+                                0 ({formatUsdc(tab.refundedAmount)} back)
+                              </span>
+                            ) : (
+                              <span className="text-white">
+                                {formatUsdc(tab.remaining)} USDC
                               </span>
                             )}
-                          </div>
-                        </th>
-                        <td className="font-mono">
-                          {formatUsdc(tab.deposited)}
-                        </td>
-                        <td className="font-mono">
-                          {formatUsdc(tab.claimedTotal)}
-                        </td>
-                        <td className="font-mono font-medium">
-                          {tab.refunded ? (
-                            <span className="text-foreground/50">
-                              0 ({formatUsdc(tab.refundedAmount)} back)
-                            </span>
-                          ) : (
-                            <span className="text-emerald-700 dark:text-emerald-400">
-                              {formatUsdc(tab.remaining)}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                          </td>
+                          <td className="border-b border-white/[0.06] px-4 py-3 text-right whitespace-nowrap">
+                            {tab.refunded ? (
+                              <span className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/60">
+                                Refunded
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full border border-[#14F195]/30 bg-[#14F195]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#14F195]">
+                                Open
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
         </>
       ) : null}
     </div>

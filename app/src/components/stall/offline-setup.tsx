@@ -41,8 +41,10 @@ export function OfflineSetup({
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Offline setup</h2>
+    <section className="glass-panel flex flex-col gap-3 rounded-2xl p-5">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-white/75">
+        Offline setup
+      </h2>
       <OfflineReloadStatus isOffline={isOffline} />
       {snapshot ? (
         <p data-testid="saved-tabs" className="text-sm">

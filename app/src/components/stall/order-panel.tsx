@@ -87,10 +87,12 @@ export function OrderPanel({ createOrder, onVoucher }: OrderPanelProps) {
       <section className="flex flex-col gap-3">
         <div
           role="status"
-          className="rounded-xl bg-green-600 p-6 text-center text-white"
+          className="rounded-2xl border border-[#14F195]/40 bg-[#14F195]/15 p-6 text-center text-[#14F195] backdrop-blur-md"
         >
-          <p className="text-4xl font-bold">Paid</p>
-          <p className="text-xl">{formatUsdc(received)} USDC received</p>
+          <p className="text-4xl font-bold tracking-tight">Paid</p>
+          <p className="mt-1 font-mono text-lg text-white tabular-nums">
+            {formatUsdc(received)} USDC received
+          </p>
         </div>
         {includesEarlier && (
           <Notice tone="warning">

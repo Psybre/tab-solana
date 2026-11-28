@@ -57,13 +57,19 @@ export function ClaimPanel({
   const owed = pending.reduce((total, voucher) => total + voucher.owed, 0n);
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-foreground/15 p-4">
-      <div>
-        <h2 className="text-sm text-foreground/70">Waiting to be claimed</h2>
-        <p data-testid="unclaimed-amount" className="text-3xl font-semibold">
-          {formatUsdc(owed)} <span className="text-lg">USDC</span>
+    <section className="glass-panel flex flex-col gap-3.5 rounded-2xl p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xs font-medium uppercase tracking-wider text-white/55">
+          Waiting to be claimed
+        </h2>
+        <p
+          data-testid="unclaimed-amount"
+          className="font-mono text-3xl font-semibold tracking-tight text-white tabular-nums"
+        >
+          {formatUsdc(owed)}{" "}
+          <span className="text-base font-normal text-white/55">USDC</span>
         </p>
-        <p className="text-sm text-foreground/70">
+        <p className="text-xs text-white/60">
           {countVouchers(pending.length)}, before the {feeBps / 100}% event fee
         </p>
       </div>
