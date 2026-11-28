@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { serializeOrder, type OrderPayload } from "@/lib/qr-payloads";
+import { orderLink, type OrderPayload } from "@/lib/qr-payloads";
 import type { Acceptance } from "@/lib/stall/vouchers";
 import { formatUsdc, parseUsdc } from "@/lib/usdc";
 import { AmountField } from "../amount-field";
@@ -120,7 +120,7 @@ export function OrderPanel({ createOrder, onVoucher }: OrderPanelProps) {
       ) : (
         <>
           <PayloadQr
-            value={serializeOrder(order)}
+            value={orderLink(window.location.origin, order)}
             label={`Order for ${formatUsdc(order.amount)} USDC`}
           />
           <Button onClick={() => setStep({ name: "scanning", order })}>
