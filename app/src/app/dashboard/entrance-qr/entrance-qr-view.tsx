@@ -10,11 +10,18 @@ import {
 } from "../../api/solana-pay/solana-pay";
 
 const PRESET_AMOUNTS = ["25", "50", "100"] as const;
-const DEFAULT_ORIGIN = "https://tab-solana.vercel.app";
+const PRODUCTION_ORIGIN = "https://tab-solana.vercel.app";
 
 const subscribeNoop = () => () => {};
-const getClientOrigin = () => window.location.origin;
-const getServerOrigin = () => DEFAULT_ORIGIN;
+const getClientOrigin = () => {
+  const { hostname, origin } = window.location;
+  // A phone cannot reach localhost: default to the live Vercel URL when viewed locally.
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return PRODUCTION_ORIGIN;
+  }
+  return origin;
+};
+const getServerOrigin = () => PRODUCTION_ORIGIN;
 
 export function EntranceQrView() {
   const [amount, setAmount] = useState<string>(DEFAULT_ENTRANCE_AMOUNT);
