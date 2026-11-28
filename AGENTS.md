@@ -116,7 +116,7 @@ Do not create a `CLAUDE.md`. If one exists, Claude Code stops reading this file.
 
 - No nonce: the cumulative amount per (tab, stall) only grows. The stall keeps only the latest voucher per tab.
 - QR payload of a voucher: JSON `{"v":1,"event":"<b58>","stall":"<b58>","tab":"<b58>","cum":"<u64 string>","sig":"<b58 64 bytes>"}`.
-- QR payload of an order (stall → attendee): JSON `{"v":1,"t":"order","event":"<b58>","stall":"<b58>","name":"<stall name>","amount":"<u64 string>"}`.
+- QR payload of an order (stall → attendee): JSON `{"v":1,"t":"order","event":"<b58>","stall":"<b58>","name":"<stall name>","amount":"<u64 string>"}`. The stall's QR wraps it in an https link so any phone camera opens it: `https://phantom.com/ul/browse/<urlencoded <origin>/attendee?order=<urlencoded JSON>>?ref=<urlencoded origin>`. The attendee app accepts the link, the plain `/attendee?order=` URL, or the bare JSON.
 - `sdk/voucher.ts` and `programs/tab/src/voucher.rs` must produce identical bytes for every entry in `sdk/test-vectors.json`.
 
 ### 4.2 Accounts
