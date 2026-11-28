@@ -74,6 +74,7 @@ export function StallCounter({
       <ClaimPanel
         pending={sync.pending}
         feeBps={target.event.feeBps}
+        isClosed={sync.isClosed}
         isOffline={isOffline}
         isClaiming={sync.activity === "claiming"}
         isBusy={isBusy}

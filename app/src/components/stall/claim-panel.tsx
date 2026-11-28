@@ -7,6 +7,7 @@ import { Notice } from "../notice";
 interface ClaimPanelProps {
   pending: PendingVoucher[];
   feeBps: number;
+  isClosed: boolean;
   isOffline: boolean;
   isClaiming: boolean;
   isBusy: boolean;
@@ -21,11 +22,14 @@ function ClaimResult({ report }: { report: ClaimReport }) {
   return (
     <>
       {/* "Last claim": newer vouchers may be waiting by now. */}
-      <Notice>
-        Last claim: {countVouchers(report.claimedVouchers)} settled on Solana.
-      </Notice>
-      {report.shortfalls.map((shortfall) => (
-        <Notice key={shortfall.tab.toBase58()} tone="warning">
+      {report.claimedVouchers > 0 && (
+        <Notice>
+          Last claim: {countVouchers(report.claimedVouchers)} settled on Solana.
+        </Notice>
+      )}
+      {report.shortfalls.map((shortfall, index) => (
+        // The same tab may run short in more than one claim.
+        <Notice key={`${shortfall.tab.toBase58()}-${index}`} tone="warning">
           One customer&apos;s tab ran short: {formatUsdc(shortfall.missing)}{" "}
           USDC could not be paid.
         </Notice>
@@ -43,6 +47,7 @@ function ClaimResult({ report }: { report: ClaimReport }) {
 export function ClaimPanel({
   pending,
   feeBps,
+  isClosed,
   isOffline,
   isClaiming,
   isBusy,
@@ -62,18 +67,21 @@ export function ClaimPanel({
           {countVouchers(pending.length)}, before the {feeBps / 100}% event fee
         </p>
       </div>
-      {pending.length > 0 && (
-        <Button onClick={onClaim} disabled={isOffline || isBusy}>
-          {isClaiming
-            ? "Claiming: approve in your wallet…"
-            : isOffline
-              ? "Claim when back online"
-              : "Claim now"}
-        </Button>
-      )}
-      {report && report.claimedVouchers > 0 && (
-        <ClaimResult report={report} />
-      )}
+      {pending.length > 0 &&
+        (isClosed ? (
+          <Notice tone="warning">
+            This event has closed: these vouchers can no longer be claimed.
+          </Notice>
+        ) : (
+          <Button onClick={onClaim} disabled={isOffline || isBusy}>
+            {isClaiming
+              ? "Claiming: approve in your wallet…"
+              : isOffline
+                ? "Claim when back online"
+                : "Claim now"}
+          </Button>
+        ))}
+      {report && <ClaimResult report={report} />}
     </section>
   );
 }

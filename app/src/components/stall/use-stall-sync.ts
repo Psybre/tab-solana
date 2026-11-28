@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { createExclusiveRunner } from "@/lib/exclusive-runner";
+import type { KeyValueStore } from "@/lib/json-store";
+import { hasSettled } from "@/lib/program/accounts";
 import type { ClaimTarget } from "@/lib/program/claim-vouchers";
 import type { TabProgram } from "@/lib/program/tab-program";
-import type { KeyValueStore } from "@/lib/json-store";
 import type { SendTransaction } from "@/lib/send-instructions";
-import { claimPendingVouchers, type ClaimReport } from "@/lib/stall/claim";
+import {
+  claimPendingVouchers,
+  mergeReports,
+  type ClaimReport,
+} from "@/lib/stall/claim";
 import { updateSnapshot } from "@/lib/stall/preload";
 import {
   loadSnapshot,
@@ -42,63 +48,70 @@ export function useStallSync({
     return {
       snapshot,
       pending: pendingVouchers(loadVoucherBook(store, scope), snapshot),
+      /** Past `settle_ts` nothing can be claimed any more. */
+      isClosed: hasSettled(target.event.settleTs),
     };
   };
   const [saved, setSaved] = useState(readSaved);
   const [activity, setActivity] = useState<SyncActivity>("idle");
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ClaimReport | null>(null);
-  // State updates are not immediate: this stops two runs from overlapping.
-  const running = useRef(false);
+  // Updates and claims never overlap.
+  const [runner] = useState(createExclusiveRunner);
 
   const reloadSaved = () => setSaved(readSaved());
 
-  async function run(kind: SyncActivity, task: () => Promise<void>) {
-    if (running.current) {
-      return;
-    }
-    running.current = true;
+  const task = (kind: SyncActivity, work: () => Promise<void>) => async () => {
     setActivity(kind);
     setError(null);
     try {
-      await task();
+      await work();
     } catch (cause) {
       setError((cause as Error).message);
     } finally {
-      running.current = false;
       setActivity("idle");
       reloadSaved();
     }
-  }
+  };
 
   const update = () =>
-    run("updating", async () => {
-      await updateSnapshot(program, store, scope);
-    });
+    runner.run(
+      task("updating", async () => {
+        await updateSnapshot(program, store, scope);
+      }),
+    );
 
   const claim = () =>
-    run("claiming", async () => {
-      setReport(null);
-      setReport(
-        await claimPendingVouchers({
+    runner.run(
+      task("claiming", async () => {
+        const next = await claimPendingVouchers({
           program,
           sendTransaction,
           store,
           scope,
           target,
-        }),
-      );
-    });
+        });
+        setReport((previous) => mergeReports(previous, next));
+        setError(next.failure);
+      }),
+      // The automatic claim must not be lost because an update is running.
+      { whenBusy: "queue" },
+    );
 
   const wasOffline = useRef<boolean | null>(null);
   const handleConnectivity = useEffectEvent((offline: boolean) => {
     const previous = wasOffline.current;
     wasOffline.current = offline;
-    if (offline || previous === false) {
+    if (offline) {
+      runner.cancelQueued();
+      return;
+    }
+    if (previous === false) {
       return;
     }
     const reconnected = previous === true;
-    if (reconnected && readSaved().pending.length > 0) {
+    const { pending, isClosed } = readSaved();
+    if (reconnected && pending.length > 0 && !isClosed) {
       void claim();
     } else {
       void update();
