@@ -17,6 +17,7 @@ import { Notice } from "../notice";
 import { ResourceView } from "../resource-view";
 import { WalletGate } from "../wallet-gate";
 import { DepositForm } from "./deposit-form";
+import { FaucetButton } from "./faucet-button";
 import { TabView } from "./tab-view";
 
 interface ConnectedAttendeeProps {
@@ -25,7 +26,7 @@ interface ConnectedAttendeeProps {
 }
 
 function ConnectedAttendee({ eventAddress, owner }: ConnectedAttendeeProps) {
-  const { sendTransaction } = useWallet();
+  const { sendTransaction, signTransaction } = useWallet();
   const { program, reader } = useTabProgram();
   const isOffline = useIsOffline();
   const scope = useMemo<TabScope>(
@@ -62,24 +63,29 @@ function ConnectedAttendee({ eventAddress, owner }: ConnectedAttendeeProps) {
       );
     }
     return (
-      <DepositForm
-        settleTs={event.settleTs}
-        onDeposit={async (amount) => {
-          try {
-            await depositIntoNewTab({
-              program,
-              reader,
-              sendTransaction,
-              scope,
-              event,
-              amount,
-            });
-          } finally {
-            // Even after an error: the chain says whether the tab exists.
-            reload();
-          }
-        }}
-      />
+      <div className="flex flex-col gap-4">
+        <DepositForm
+          settleTs={event.settleTs}
+          onDeposit={async (amount) => {
+            try {
+              await depositIntoNewTab({
+                program,
+                reader,
+                sendTransaction,
+                signTransaction,
+                scope,
+                event,
+                amount,
+              });
+            } finally {
+              // Even after an error: the chain says whether the tab exists.
+              reload();
+            }
+          }}
+        />
+        {/* Devnet demo: test USDC to deposit with. */}
+        <FaucetButton wallet={owner} />
+      </div>
     );
   }
 
