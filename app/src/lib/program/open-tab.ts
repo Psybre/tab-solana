@@ -17,18 +17,20 @@ export interface OpenTabParams {
   owner: PublicKey;
   spendKey: PublicKey;
   amount: bigint;
+  /** Pays the Tab rent: the attendee, or the sponsor (api/sponsor). Defaults to `owner`. */
+  payer?: PublicKey;
 }
 
-/** The attendee both signs the deposit and pays the Tab rent. */
+/** The attendee signs the deposit; `payer` (the attendee unless sponsored) pays the Tab rent. */
 export function buildOpenTabInstruction(
   program: TabProgram,
-  { event, owner, spendKey, amount }: OpenTabParams,
+  { event, owner, spendKey, amount, payer = owner }: OpenTabParams,
 ): Promise<TransactionInstruction> {
   const [tab] = findTabPda(program.programId, event.address, owner);
   return program.methods
     .openTab(new BN(amount.toString()), spendKey)
     .accountsStrict({
-      payer: owner,
+      payer,
       owner,
       event: event.address,
       mint: event.mint,
