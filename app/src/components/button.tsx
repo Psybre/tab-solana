@@ -1,8 +1,9 @@
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  primary: "bg-foreground text-background",
-  secondary: "border border-foreground/25",
+  primary: "solana-cta border border-white/15 font-semibold",
+  secondary:
+    "border border-white/15 bg-white/[0.05] text-white/90 backdrop-blur-md hover:border-[#9945FF]/60 hover:bg-white/[0.09]",
 } as const;
 
 type ButtonProps = ComponentProps<"button"> & {
@@ -20,7 +21,7 @@ export function Button({
     <button
       {...props}
       type={type}
-      className={`min-h-12 rounded px-4 font-medium disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-12 cursor-pointer rounded-xl px-4 text-sm font-medium transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
     />
   );
 }

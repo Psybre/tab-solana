@@ -24,18 +24,29 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Needed for the safe-area insets on phones with a home indicator.
   viewportFit: "cover",
+  themeColor: "#06060a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="relative flex min-h-full flex-col overflow-x-clip bg-background text-foreground">
+        {/* Ambient Solana Aurora backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full bg-[#9945FF]/20 blur-[130px]" />
+          <div className="absolute top-1/4 right-[-120px] h-[380px] w-[380px] rounded-full bg-[#03E1FF]/12 blur-[130px]" />
+          <div className="absolute -bottom-32 left-1/3 h-[420px] w-[420px] rounded-full bg-[#14F195]/14 blur-[140px]" />
+        </div>
+
         <WalletProviders>
           <AppHeader />
-          <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
+          <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-28">
             {children}
           </main>
           <BottomNav />

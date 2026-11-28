@@ -3,7 +3,12 @@
 import dynamic from "next/dynamic";
 
 function ButtonPlaceholder() {
-  return <div aria-hidden className="h-12 w-40 rounded bg-foreground/10" />;
+  return (
+    <div
+      aria-hidden
+      className="h-[38px] w-36 rounded-full border border-white/10 bg-white/[0.06]"
+    />
+  );
 }
 
 // The button depends on wallet state stored in the browser, so rendering it on
