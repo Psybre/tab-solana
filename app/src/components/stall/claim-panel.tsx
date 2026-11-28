@@ -1,0 +1,78 @@
+import type { ClaimReport } from "@/lib/stall/claim";
+import type { PendingVoucher } from "@/lib/stall/vouchers";
+import { formatUsdc } from "@/lib/usdc";
+import { Button } from "../button";
+import { Notice } from "../notice";
+
+interface ClaimPanelProps {
+  pending: PendingVoucher[];
+  feeBps: number;
+  isOffline: boolean;
+  isClaiming: boolean;
+  isBusy: boolean;
+  report: ClaimReport | null;
+  onClaim: () => void;
+}
+
+const countVouchers = (count: number) =>
+  `${count} ${count === 1 ? "voucher" : "vouchers"}`;
+
+function ClaimResult({ report }: { report: ClaimReport }) {
+  return (
+    <>
+      <Notice>
+        Claimed {countVouchers(report.claimedVouchers)} on Solana.
+      </Notice>
+      {report.shortfalls.map((shortfall) => (
+        <Notice key={shortfall.tab.toBase58()} tone="warning">
+          One customer&apos;s tab ran short: {formatUsdc(shortfall.missing)}{" "}
+          USDC could not be paid.
+        </Notice>
+      ))}
+      {report.shortfallsUnknown && (
+        <Notice tone="warning">
+          Some claim details could not be read: check the amounts received in
+          your wallet.
+        </Notice>
+      )}
+    </>
+  );
+}
+
+export function ClaimPanel({
+  pending,
+  feeBps,
+  isOffline,
+  isClaiming,
+  isBusy,
+  report,
+  onClaim,
+}: ClaimPanelProps) {
+  const owed = pending.reduce((total, voucher) => total + voucher.owed, 0n);
+
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border border-foreground/15 p-4">
+      <div>
+        <h2 className="text-sm text-foreground/70">Waiting to be claimed</h2>
+        <p data-testid="unclaimed-amount" className="text-3xl font-semibold">
+          {formatUsdc(owed)} <span className="text-lg">USDC</span>
+        </p>
+        <p className="text-sm text-foreground/70">
+          {countVouchers(pending.length)}, before the {feeBps / 100}% event fee
+        </p>
+      </div>
+      {pending.length > 0 && (
+        <Button onClick={onClaim} disabled={isOffline || isBusy}>
+          {isClaiming
+            ? "Claiming: approve in your wallet…"
+            : isOffline
+              ? "Claim when back online"
+              : "Claim now"}
+        </Button>
+      )}
+      {report && report.claimedVouchers > 0 && (
+        <ClaimResult report={report} />
+      )}
+    </section>
+  );
+}
