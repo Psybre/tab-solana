@@ -45,13 +45,6 @@ export function checkRateLimits(wallet: PublicKey, ip: string): void {
   if (walletWait) throw new RequestError(429, `This wallet already got test USDC, try again in ${walletWait}s`);
 }
 
-/** Event layout: 8-byte discriminator, organizer (32), event_id (8), then mint (32). */
-export async function mintFromEvent(connection: Connection, event: PublicKey): Promise<PublicKey> {
-  const info = await connection.getAccountInfo(event);
-  if (!info || info.data.length < 80) throw new ConfigError("NEXT_PUBLIC_EVENT does not point to a TAB event");
-  return new PublicKey(info.data.subarray(48, 80));
-}
-
 export async function tokenBalance(connection: Connection, token: PublicKey): Promise<bigint> {
   const info = await connection.getTokenAccountBalance(token).catch(() => null);
   return info ? BigInt(info.value.amount) : 0n;

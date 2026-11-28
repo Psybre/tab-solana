@@ -16,7 +16,8 @@ import {
   readJson,
   serverConnection,
 } from "../_shared/server-config";
-import { checkRateLimits, drip, mintFromEvent, parseWallet } from "./faucet";
+import { mintFromEvent } from "../_shared/event";
+import { checkRateLimits, drip, parseWallet } from "./faucet";
 
 export async function POST(request: Request): Promise<Response> {
   try {
