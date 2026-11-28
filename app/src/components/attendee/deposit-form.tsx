@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { formatDateTime } from "@/lib/format-date";
 import { parseUsdc } from "@/lib/usdc";
+import { AmountField } from "../amount-field";
 import { Button } from "../button";
 import { Notice } from "../notice";
 
@@ -13,7 +14,6 @@ interface DepositFormProps {
 }
 
 export function DepositForm({ settleTs, onDeposit }: DepositFormProps) {
-  const inputId = useId();
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,17 +43,11 @@ export function DepositForm({ settleTs, onDeposit }: DepositFormProps) {
         Stalls can charge your tab until {formatDateTime(settleTs)}. From then
         on, whatever is left can be refunded, only to your wallet.
       </Notice>
-      <label htmlFor={inputId} className="text-sm font-medium">
-        Amount in test USDC
-      </label>
-      <input
-        id={inputId}
+      <AmountField
+        label="Amount in test USDC"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        inputMode="decimal"
-        autoComplete="off"
         placeholder="50"
-        className="min-h-12 rounded border border-foreground/25 bg-transparent px-3 text-lg"
       />
       <Button type="submit" disabled={amount === null || isSending}>
         {isSending ? "Waiting for confirmation…" : "Deposit"}
