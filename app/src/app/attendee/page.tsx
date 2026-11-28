@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: VIEWS.attendee.title };
 
 export default function AttendeePage() {
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5">
       <PageIntro {...VIEWS.attendee} />
       <AttendeeApp />
-    </>
+    </div>
   );
 }

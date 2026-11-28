@@ -19,19 +19,50 @@ export function BalanceSummary({
     ["Claimed by stalls on Solana", claimed],
   ] as const;
 
+  const pct =
+    deposited > 0n
+      ? Math.min(100, Math.max(0, Number((available * 1000n) / deposited) / 10))
+      : 0;
+
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-foreground/15 p-4">
-      <div>
-        <h2 className="text-sm text-foreground/70">Available to spend</h2>
-        <p data-testid="available-balance" className="text-4xl font-semibold">
-          {formatUsdc(available)} <span className="text-lg">USDC</span>
+    <section className="glass-panel-aurora flex flex-col gap-4 rounded-3xl p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-white/60">
+          Festival Pass
+        </span>
+        <span className="rounded-full border border-[#14F195]/30 bg-[#14F195]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#14F195]">
+          Custody-Free
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xs text-white/60">Available to spend</h2>
+        <p
+          data-testid="available-balance"
+          className="font-mono text-4xl font-semibold tracking-tight text-white tabular-nums"
+        >
+          {formatUsdc(available)}{" "}
+          <span className="text-lg font-normal text-white/55">USDC</span>
         </p>
       </div>
-      <dl className="flex flex-col gap-1 text-sm">
+
+      <div
+        className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+        aria-hidden="true"
+      >
+        <div
+          className="solana-gradient-bg h-full rounded-full transition-all duration-300"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      <dl className="flex flex-col gap-1.5 border-t border-white/10 pt-3 text-xs">
         {details.map(([term, amount]) => (
           <div key={term} className="flex justify-between gap-4">
-            <dt className="text-foreground/70">{term}</dt>
-            <dd>{formatUsdc(amount)} USDC</dd>
+            <dt className="text-white/55">{term}</dt>
+            <dd className="font-mono font-medium text-white/90 tabular-nums">
+              {formatUsdc(amount)} USDC
+            </dd>
           </div>
         ))}
       </dl>
