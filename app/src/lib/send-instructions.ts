@@ -33,13 +33,19 @@ export function buildTransaction(
   );
 }
 
+export interface SendOptions {
+  lookupTables?: AddressLookupTableAccount[];
+  /** Called once the transaction is on its way, before it is confirmed. */
+  onSent?: () => void;
+}
+
 /** Asks the wallet to sign and send, then waits until the cluster confirms. */
 export async function sendInstructions(
   connection: Connection,
   sendTransaction: SendTransaction,
   feePayer: PublicKey,
   instructions: TransactionInstruction[],
-  lookupTables?: AddressLookupTableAccount[],
+  { lookupTables, onSent }: SendOptions = {},
 ): Promise<string> {
   const latest = await withTimeout(connection.getLatestBlockhash());
   // No timeout here: the person may take their time approving in the wallet.
@@ -47,6 +53,7 @@ export async function sendInstructions(
     buildTransaction(feePayer, latest, instructions, lookupTables),
     connection,
   );
+  onSent?.();
   await waitForConfirmation(connection, signature, latest.lastValidBlockHeight);
   return signature;
 }

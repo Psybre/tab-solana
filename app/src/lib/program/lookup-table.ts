@@ -12,7 +12,7 @@ import {
 import { sendInstructions, type SendTransaction } from "../send-instructions";
 import { withTimeout } from "../with-timeout";
 
-const MAX_TABLE_ADDRESSES = 256;
+export const MAX_TABLE_ADDRESSES = 256;
 /** Keeps each extend transaction well under the size limit. */
 const ADDRESSES_PER_TRANSACTION = 20;
 const READY_ATTEMPTS = 40;
@@ -26,7 +26,10 @@ export interface LookupTableParams {
   /** The table created earlier, if any. */
   savedAddress: PublicKey | null;
   addresses: PublicKey[];
-  /** Called as soon as a new table exists, so it can be reused. */
+  /**
+   * Called as soon as a new table's creation is sent, so that it is remembered
+   * even if the confirmation is lost: its rent is already paid.
+   */
   onCreated: (address: PublicKey) => void;
 }
 
@@ -94,21 +97,23 @@ export async function prepareLookupTable({
     missing = addresses;
   }
 
-  for (let start = 0; start < missing.length; start += ADDRESSES_PER_TRANSACTION) {
+  const step = ADDRESSES_PER_TRANSACTION;
+  for (let start = 0; start < missing.length; start += step) {
     const extend = AddressLookupTableProgram.extendLookupTable({
       lookupTable: address,
       authority,
       payer: authority,
-      addresses: missing.slice(start, start + ADDRESSES_PER_TRANSACTION),
+      addresses: missing.slice(start, start + step),
     });
-    const instructions = createInstruction
-      ? [createInstruction, extend]
-      : [extend];
-    await sendInstructions(connection, sendTransaction, authority, instructions);
-    if (createInstruction) {
-      createInstruction = null;
-      onCreated(address);
-    }
+    const created = createInstruction ? address : null;
+    await sendInstructions(
+      connection,
+      sendTransaction,
+      authority,
+      createInstruction ? [createInstruction, extend] : [extend],
+      { onSent: created ? () => onCreated(created) : undefined },
+    );
+    createInstruction = null;
   }
 
   return waitUntilUsable(connection, address, addresses);

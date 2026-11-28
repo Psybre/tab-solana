@@ -4,19 +4,26 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import type { AddressLookupTableAccount } from "@solana/web3.js";
+import { UnconfirmedTransactionError } from "../confirm-signature";
 import type { KeyValueStore } from "../json-store";
+import { hasSettled } from "../program/accounts";
 import {
   buildClaimInstructions,
   claimAccounts,
   voucherAccounts,
   type ClaimTarget,
 } from "../program/claim-vouchers";
-import { prepareLookupTable } from "../program/lookup-table";
+import {
+  MAX_TABLE_ADDRESSES,
+  prepareLookupTable,
+} from "../program/lookup-table";
 import { readShortfalls, type Shortfall } from "../program/shortfalls";
 import type { TabProgram } from "../program/tab-program";
+import { retry } from "../retry";
 import { sendInstructions, type SendTransaction } from "../send-instructions";
+import { isWalletRejection } from "../wallet-errors";
 import { withTimeout } from "../with-timeout";
-import { chunk, updateSnapshot } from "./preload";
+import { updateSnapshot } from "./preload";
 import {
   loadLookupTableAddress,
   loadVoucherBook,
@@ -29,19 +36,42 @@ import { pendingVouchers, type PendingVoucher } from "./vouchers";
 export const LEGACY_BATCH_SIZE = 2;
 export const LOOKUP_TABLE_BATCH_SIZE = 4;
 
+/** The network is often not usable yet in the first seconds after "online". */
+const FIRST_READ_ATTEMPTS = 3;
+const FIRST_READ_RETRY_MS = 2_000;
+
 export interface ClaimDeps {
   program: TabProgram;
   sendTransaction: SendTransaction;
   store: KeyValueStore;
   scope: StallScope;
   target: ClaimTarget;
+  retryDelayMs?: number;
 }
 
 export interface ClaimReport {
   claimedVouchers: number;
   shortfalls: Shortfall[];
-  /** Set when some claim's logs could not be read. */
+  /** Set when what some claim paid could not be read. */
   shortfallsUnknown: boolean;
+  /** Why claiming stopped before everything was claimed. */
+  failure: string | null;
+}
+
+/** Keeps earlier warnings: money left unpaid must not vanish from the screen. */
+export function mergeReports(
+  previous: ClaimReport | null,
+  next: ClaimReport,
+): ClaimReport {
+  if (!previous) {
+    return next;
+  }
+  return {
+    claimedVouchers: next.claimedVouchers || previous.claimedVouchers,
+    shortfalls: [...previous.shortfalls, ...next.shortfalls],
+    shortfallsUnknown: previous.shortfallsUnknown || next.shortfallsUnknown,
+    failure: next.failure,
+  };
 }
 
 /** The stall and the organizer need token accounts to be paid into. */
@@ -75,6 +105,19 @@ async function ensureTokenAccounts({
   }
 }
 
+/** The signer cannot come from a lookup table; the other claim accounts can. */
+function tableAccounts(target: ClaimTarget) {
+  const { wallet, ...fixed } = claimAccounts(target);
+  return { wallet, fixed: Object.values(fixed) };
+}
+
+/** One table's worth: two accounts per voucher, besides the fixed ones. */
+function maxVouchersPerRun(target: ClaimTarget): number {
+  return Math.floor(
+    (MAX_TABLE_ADDRESSES - tableAccounts(target).fixed.length) / 2,
+  );
+}
+
 /**
  * A lookup table is only worth its extra signature when it saves one: up to two
  * vouchers fit a legacy transaction anyway. `undefined` means "go without".
@@ -86,8 +129,7 @@ async function lookupTableFor(
   if (pending.length <= LEGACY_BATCH_SIZE) {
     return undefined;
   }
-  // The signer cannot come from a lookup table.
-  const { wallet, ...fixed } = claimAccounts(target);
+  const { wallet, fixed } = tableAccounts(target);
   try {
     return await prepareLookupTable({
       connection: program.provider.connection,
@@ -95,58 +137,162 @@ async function lookupTableFor(
       authority: wallet,
       savedAddress: loadLookupTableAddress(store, scope),
       addresses: [
-        ...Object.values(fixed),
+        ...fixed,
         ...pending.flatMap((voucher) =>
           voucherAccounts(scope.program, scope.stall, voucher.tab),
         ),
       ],
       onCreated: (address) => saveLookupTableAddress(store, scope, address),
     });
-  } catch {
+  } catch (error) {
+    // Asking for another signature would ignore a "no", and a lost network
+    // would lose the next transaction too.
+    if (
+      isWalletRejection(error) ||
+      error instanceof UnconfirmedTransactionError
+    ) {
+      throw error;
+    }
     // T07: small legacy batches always work.
     return undefined;
   }
 }
 
+interface BatchPlan {
+  size: number;
+  lookupTable?: AddressLookupTableAccount;
+}
+
+/**
+ * Transaction shapes to try, preferred first. A 4-voucher claim has only 38
+ * spare bytes, and a wallet may add instructions of its own.
+ */
+function batchPlans(lookupTable?: AddressLookupTableAccount): BatchPlan[] {
+  const legacy = [{ size: LEGACY_BATCH_SIZE }, { size: 1 }];
+  return lookupTable
+    ? [
+        { size: LOOKUP_TABLE_BATCH_SIZE, lookupTable },
+        { size: LOOKUP_TABLE_BATCH_SIZE - 1, lookupTable },
+        ...legacy,
+      ]
+    : legacy;
+}
+
+/** The plans that would send something different after `count` vouchers failed. */
+function fallbacksAfter(plans: BatchPlan[], count: number): BatchPlan[] {
+  const [failed, ...rest] = plans;
+  return rest.filter(
+    (plan) => plan.lookupTable !== failed.lookupTable || plan.size < count,
+  );
+}
+
+async function claimBatch(
+  { program, sendTransaction, target }: ClaimDeps,
+  batch: PendingVoucher[],
+  lookupTable: AddressLookupTableAccount | undefined,
+  report: ClaimReport,
+): Promise<void> {
+  const signature = await sendInstructions(
+    program.provider.connection,
+    sendTransaction,
+    target.stall.wallet,
+    await buildClaimInstructions(program, target, batch),
+    { lookupTables: lookupTable && [lookupTable] },
+  );
+  report.claimedVouchers += batch.length;
+  const shortfalls = await readShortfalls(program, signature);
+  report.shortfalls.push(...(shortfalls ?? []));
+  report.shortfallsUnknown ||= shortfalls === null;
+}
+
+/** Re-reads the chain and returns what is still unpaid. */
+async function readPending({
+  program,
+  store,
+  scope,
+}: ClaimDeps): Promise<PendingVoucher[]> {
+  const snapshot = await updateSnapshot(program, store, scope);
+  return pendingVouchers(loadVoucherBook(store, scope), snapshot);
+}
+
+async function claimInBatches(
+  deps: ClaimDeps,
+  vouchers: PendingVoucher[],
+  allPlans: BatchPlan[],
+  report: ClaimReport,
+): Promise<void> {
+  let queue = vouchers;
+  let plans = allPlans;
+  while (queue.length > 0) {
+    const [{ size, lookupTable }] = plans;
+    const batch = queue.slice(0, size);
+    try {
+      await claimBatch(deps, batch, lookupTable, report);
+      queue = queue.slice(batch.length);
+    } catch (error) {
+      if (error instanceof UnconfirmedTransactionError) {
+        report.shortfallsUnknown = true;
+        throw error;
+      }
+      const fallbacks = fallbacksAfter(plans, batch.length);
+      if (isWalletRejection(error) || fallbacks.length === 0) {
+        throw error;
+      }
+      // Before asking to sign again: this stops if the network is gone, and
+      // drops anything that was paid after all.
+      const unpaid = await readPending(deps).catch(() => {
+        throw error;
+      });
+      const queued = new Set(queue.map((voucher) => voucher.tab.toBase58()));
+      const remaining = unpaid.filter((v) => queued.has(v.tab.toBase58()));
+      report.shortfallsUnknown ||= remaining.length < queue.length;
+      queue = remaining;
+      plans = fallbacks;
+    }
+  }
+}
+
+/**
+ * Throws if nothing could be started. Once claiming has begun it always returns
+ * a report, so that what was paid, and what was not, is never lost.
+ */
 export async function claimPendingVouchers(
   deps: ClaimDeps,
 ): Promise<ClaimReport> {
-  const { program, sendTransaction, store, scope, target } = deps;
-  const refresh = () => updateSnapshot(program, store, scope);
-
-  // The chain first: an earlier claim may have landed without us knowing.
-  const snapshot = await refresh();
-  const pending = pendingVouchers(loadVoucherBook(store, scope), snapshot);
   const report: ClaimReport = {
     claimedVouchers: 0,
     shortfalls: [],
     shortfallsUnknown: false,
+    failure: null,
   };
+
+  // The chain first: an earlier claim may have landed without us knowing.
+  const pending = await retry(
+    () => readPending(deps),
+    FIRST_READ_ATTEMPTS,
+    deps.retryDelayMs ?? FIRST_READ_RETRY_MS,
+  );
   if (pending.length === 0) {
     return report;
   }
+  if (hasSettled(deps.target.event.settleTs)) {
+    throw new Error(
+      "This event has closed: these vouchers can no longer be claimed.",
+    );
+  }
 
+  // The rest, if any, goes in the next run.
+  const vouchers = pending.slice(0, maxVouchersPerRun(deps.target));
   await ensureTokenAccounts(deps);
-  const lookupTable = await lookupTableFor(deps, pending);
-  const batchSize = lookupTable ? LOOKUP_TABLE_BATCH_SIZE : LEGACY_BATCH_SIZE;
+  const plans = batchPlans(await lookupTableFor(deps, vouchers));
 
   try {
-    for (const batch of chunk(pending, batchSize)) {
-      const signature = await sendInstructions(
-        program.provider.connection,
-        sendTransaction,
-        target.stall.wallet,
-        await buildClaimInstructions(program, target, batch),
-        lookupTable && [lookupTable],
-      );
-      report.claimedVouchers += batch.length;
-      const shortfalls = await readShortfalls(program, signature);
-      report.shortfalls.push(...(shortfalls ?? []));
-      report.shortfallsUnknown ||= shortfalls === null;
-    }
+    await claimInBatches(deps, vouchers, plans, report);
+  } catch (error) {
+    report.failure = (error as Error).message;
   } finally {
     // Records what was paid, including a batch whose confirmation was lost.
-    await refresh().catch(() => {});
+    await readPending(deps).catch(() => {});
   }
   return report;
 }

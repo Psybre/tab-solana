@@ -16,6 +16,14 @@ export interface EventAccount {
   settleTs: number;
 }
 
+/** From `settle_ts` on, deposits and claims are rejected by the program. */
+export function hasSettled(
+  settleTs: number,
+  nowSeconds: number = Date.now() / 1000,
+): boolean {
+  return nowSeconds >= settleTs;
+}
+
 export interface TabAccount {
   address: PublicKey;
   event: PublicKey;
