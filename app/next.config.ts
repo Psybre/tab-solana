@@ -5,6 +5,22 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Browsers must always revalidate the service worker to pick up new versions.
+  headers: async () => [
+    {
+      source: "/sw.js",
+      headers: [
+        {
+          key: "Content-Type",
+          value: "application/javascript; charset=utf-8",
+        },
+        {
+          key: "Cache-Control",
+          value: "no-cache, no-store, must-revalidate",
+        },
+      ],
+    },
+  ],
   turbopack: {
     // The app imports the shared SDK from ../sdk, outside this directory.
     root: path.join(__dirname, ".."),
