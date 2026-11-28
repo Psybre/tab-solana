@@ -254,7 +254,9 @@ async function main(): Promise<void> {
   console.log(`event ends ${out.endIso}, refunds open ${out.settleIso}`);
 }
 
-main().catch((e) => {
+// Exit explicitly: web3.js can leave confirmation polls running after the last await,
+// and on a rate-limited RPC one of them fails after the work is already done.
+main().then(() => process.exit(0), (e) => {
   console.error(e instanceof Error ? e.message : e);
   if (e?.logs) console.error(e.logs.join("\n"));
   process.exit(1);
