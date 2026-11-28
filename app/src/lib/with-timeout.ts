@@ -8,7 +8,7 @@ export function withTimeout<T>(
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error("The network request timed out.")),
+      () => reject(new Error("The operation timed out.")),
       timeoutMs,
     );
     promise.then(resolve, reject).finally(() => clearTimeout(timer));

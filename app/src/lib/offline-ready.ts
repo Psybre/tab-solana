@@ -1,4 +1,5 @@
 /** Page side of `public/sw.js`: makes sure the stall can be reopened offline. */
+import { withTimeout } from "./with-timeout";
 
 const SERVICE_WORKER_URL = "/sw.js";
 const STATIC_PREFIX = "/_next/static/";
@@ -32,11 +33,17 @@ function askToSave(worker: ServiceWorker, urls: string[]): Promise<boolean> {
   });
 }
 
-/** Resolves only once the page and its code are saved; throws otherwise. */
+/**
+ * Resolves only once the page and its code are saved; throws otherwise. Every
+ * wait has a limit: if the worker fails to install, `ready` never settles.
+ */
 export async function prepareOfflineReload(): Promise<void> {
   await navigator.serviceWorker.register(SERVICE_WORKER_URL);
-  const { active } = await navigator.serviceWorker.ready;
-  await loadScannerCode();
+  const { active } = await withTimeout(
+    navigator.serviceWorker.ready,
+    SAVE_TIMEOUT_MS,
+  );
+  await withTimeout(loadScannerCode(), SAVE_TIMEOUT_MS);
   const loaded = performance.getEntriesByType("resource").map((e) => e.name);
   const saved =
     active !== null &&
