@@ -69,6 +69,20 @@ export function decodeTab(
   };
 }
 
+/** Discriminator (8), `claimed_cumulative` u64, `bump` u8. */
+const STALL_CLAIM_BYTES = 17;
+
+/**
+ * `claimed_cumulative` of a `StallClaim`. The account only appears among
+ * `claim_vouchers`' remaining accounts, so the IDL cannot decode it.
+ */
+export function decodeStallClaim(data: Buffer): bigint {
+  if (data.length < STALL_CLAIM_BYTES) {
+    throw new Error("This is not a StallClaim account.");
+  }
+  return data.readBigUInt64LE(8);
+}
+
 export function decodeStall(
   program: TabProgram,
   address: PublicKey,

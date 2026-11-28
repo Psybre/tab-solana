@@ -1,7 +1,13 @@
 import { Keypair } from "@solana/web3.js";
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { parseOrder, PayloadError, serializeVoucher } from "./qr-payloads";
+import {
+  parseOrder,
+  parseVoucher,
+  PayloadError,
+  serializeOrder,
+  serializeVoucher,
+} from "./qr-payloads";
 
 const event = Keypair.generate().publicKey;
 const stall = Keypair.generate().publicKey;
@@ -48,6 +54,50 @@ describe("parseOrder", () => {
     for (const change of changes) {
       const raw = JSON.stringify({ ...validOrder, ...change });
       assert.throws(() => parseOrder(raw), PayloadError, raw);
+    }
+  });
+});
+
+describe("serializeOrder", () => {
+  it("writes the contract payload that parseOrder reads back", () => {
+    const raw = serializeOrder(parseOrder(JSON.stringify(validOrder)));
+
+    assert.deepEqual(JSON.parse(raw), validOrder);
+    assert.deepEqual(Object.keys(JSON.parse(raw)), Object.keys(validOrder));
+  });
+});
+
+describe("parseVoucher", () => {
+  const voucher = {
+    event,
+    stall,
+    tab: Keypair.generate().publicKey,
+    cumulativeAmount: 12_000_000n,
+    signature: new Uint8Array(64).fill(3),
+  };
+  const json = () => JSON.parse(serializeVoucher(voucher));
+
+  it("round-trips a voucher", () => {
+    const parsed = parseVoucher(serializeVoucher(voucher));
+
+    assert.ok(parsed.tab.equals(voucher.tab));
+    assert.equal(parsed.cumulativeAmount, voucher.cumulativeAmount);
+    assert.deepEqual([...parsed.signature], [...voucher.signature]);
+  });
+
+  it("rejects orders and vouchers with any invalid field", () => {
+    const invalid = [
+      validOrder,
+      { ...json(), tab: "x" },
+      { ...json(), cum: "0" },
+      { ...json(), cum: 5 },
+      { ...json(), sig: "abc" },
+      { ...json(), sig: "not base58 !!" },
+      { ...json(), v: "1" },
+    ];
+    for (const payload of invalid) {
+      const raw = JSON.stringify(payload);
+      assert.throws(() => parseVoucher(raw), PayloadError, raw);
     }
   });
 });

@@ -6,6 +6,7 @@ import bs58 from "bs58";
 const PAYLOAD_VERSION = 1;
 const ORDER_TYPE = "order";
 const MAX_STALL_NAME_BYTES = 32;
+const SIGNATURE_BYTES = 64;
 
 /** A scanned code that cannot be used. The message is shown to the user. */
 export class PayloadError extends Error {
@@ -93,6 +94,47 @@ export function parseOrder(raw: string): OrderPayload {
     stall: readPublicKey(payload, "stall"),
     stallName,
     amount: readPositiveU64(payload, "amount"),
+  };
+}
+
+export function serializeOrder(order: OrderPayload): string {
+  return JSON.stringify({
+    v: PAYLOAD_VERSION,
+    t: ORDER_TYPE,
+    event: order.event.toBase58(),
+    stall: order.stall.toBase58(),
+    name: order.stallName,
+    amount: order.amount.toString(),
+  });
+}
+
+function readSignature(payload: JsonObject, field: string): Uint8Array {
+  const text = readString(payload, field);
+  let signature: Uint8Array | undefined;
+  try {
+    signature = bs58.decode(text);
+  } catch {
+    signature = undefined;
+  }
+  if (signature?.length !== SIGNATURE_BYTES) {
+    throw new PayloadError(`The QR code has no valid "${field}".`);
+  }
+  return signature;
+}
+
+export function parseVoucher(raw: string): VoucherPayload {
+  const payload = parseJsonObject(raw);
+  if (payload.t === ORDER_TYPE) {
+    throw new PayloadError(
+      "This is a payment order. Scan the customer's voucher instead.",
+    );
+  }
+  return {
+    event: readPublicKey(payload, "event"),
+    stall: readPublicKey(payload, "stall"),
+    tab: readPublicKey(payload, "tab"),
+    cumulativeAmount: readPositiveU64(payload, "cum"),
+    signature: readSignature(payload, "sig"),
   };
 }
 
