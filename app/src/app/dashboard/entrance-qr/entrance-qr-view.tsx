@@ -4,7 +4,7 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
 import { EVENT_ADDRESS } from "@/lib/config";
-import { buildSolanaPayUrl, DEFAULT_ENTRANCE_AMOUNT } from "../../api/solana-pay/solana-pay";
+import { buildEntranceUrl, DEFAULT_ENTRANCE_AMOUNT } from "../../api/solana-pay/solana-pay";
 
 const PRESET_AMOUNTS = ["25", "50", "100"] as const;
 
@@ -16,8 +16,10 @@ export function EntranceQrView() {
       : "https://tab-solana.vercel.app",
   );
 
+  // A plain https link, so any camera or Google Lens can open it. It opens the
+  // attendee page inside Phantom, which creates the spend key on the phone.
   const solanaPayUri = useMemo(
-    () => buildSolanaPayUrl(origin, amount),
+    () => buildEntranceUrl(origin, amount),
     [origin, amount],
   );
 
@@ -29,8 +31,8 @@ export function EntranceQrView() {
             Entrance QR (Solana Pay)
           </h1>
           <p className="text-sm text-foreground/65">
-            Print this poster for the festival entrance. Scanning with Phantom
-            opens a {amount} USDC tab.
+            Print this poster for the festival entrance. Any phone camera opens
+            TAB in Phantom with a {amount} USDC deposit ready.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -85,15 +87,16 @@ export function EntranceQrView() {
             Open Your Festival Tab
           </h2>
           <p className="text-sm text-neutral-600">
-            Scan with Phantom to deposit{" "}
-            <strong className="font-mono">{amount} USDC</strong> (0 SOL gas)
+            Scan with your phone camera to deposit{" "}
+            <strong className="font-mono">{amount} USDC</strong> (0 SOL gas).
+            Needs the Phantom app.
           </p>
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
           <QRCodeSVG
             value={solanaPayUri}
-            title={`Solana Pay deposit ${amount} USDC to TAB`}
+            title={`Open a ${amount} USDC TAB in Phantom`}
             size={260}
             level="M"
             marginSize={2}
@@ -116,7 +119,7 @@ export function EntranceQrView() {
 
       <details className="rounded-xl border border-foreground/10 p-3 text-xs text-foreground/65 print:hidden">
         <summary className="cursor-pointer font-medium">
-          Solana Pay URI (for testing)
+          Entrance link (for testing)
         </summary>
         <pre className="mt-2 whitespace-pre-wrap break-all font-mono text-[11px]">
           {solanaPayUri}
