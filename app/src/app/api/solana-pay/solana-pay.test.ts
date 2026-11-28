@@ -5,6 +5,7 @@ import type { EventAccount } from "../../../lib/program/accounts";
 import { createTabProgram } from "../../../lib/program/tab-program";
 import { RequestError } from "../_shared/server-config";
 import {
+  buildEntranceUrl,
   buildSolanaPayOpenTabTx,
   buildSolanaPayUrl,
   parseSolanaPayRequest,
@@ -24,15 +25,28 @@ function makeEvent(): EventAccount {
 }
 
 describe("parseSolanaPayRequest", () => {
-  it("parses default amount and falls back to account as spendKey", () => {
+  it("parses default amount with an explicit spendKey", () => {
     const owner = Keypair.generate().publicKey;
-    const parsed = parseSolanaPayRequest(new URLSearchParams(), {
-      account: owner.toBase58(),
-    });
+    const spendKey = Keypair.generate().publicKey;
+    const parsed = parseSolanaPayRequest(
+      new URLSearchParams({ spendKey: spendKey.toBase58() }),
+      { account: owner.toBase58() },
+    );
     expect(parsed.account.equals(owner)).toBe(true);
     expect(parsed.amount).toBe(50_000_000n);
-    expect(parsed.spendKey.equals(owner)).toBe(true);
-    expect(parsed.usedFallbackSpendKey).toBe(true);
+    expect(parsed.spendKey.equals(spendKey)).toBe(true);
+  });
+
+  it("refuses a missing spendKey or the wallet as spendKey (the tab could never pay)", () => {
+    const owner = Keypair.generate().publicKey.toBase58();
+    expect(() =>
+      parseSolanaPayRequest(new URLSearchParams(), { account: owner }),
+    ).toThrow(RequestError);
+    expect(() =>
+      parseSolanaPayRequest(new URLSearchParams({ spendKey: owner }), {
+        account: owner,
+      }),
+    ).toThrow(RequestError);
   });
 
   it("parses custom amount and explicit spendKey", () => {
@@ -47,31 +61,43 @@ describe("parseSolanaPayRequest", () => {
     });
     expect(parsed.amount).toBe(25_500_000n);
     expect(parsed.spendKey.equals(spendKey)).toBe(true);
-    expect(parsed.usedFallbackSpendKey).toBe(false);
   });
 
   it("rejects invalid account, off-curve PDA, zero amount and oversized amount", () => {
+    const spendKey = Keypair.generate().publicKey.toBase58();
     expect(() =>
-      parseSolanaPayRequest(new URLSearchParams(), { account: "not-a-key" }),
+      parseSolanaPayRequest(new URLSearchParams({ spendKey }), {
+        account: "not-a-key",
+      }),
     ).toThrow(RequestError);
 
     const [pda] = PublicKey.findProgramAddressSync([Buffer.from("tab")], PROGRAM_ID);
     expect(() =>
-      parseSolanaPayRequest(new URLSearchParams(), { account: pda.toBase58() }),
+      parseSolanaPayRequest(new URLSearchParams({ spendKey }), {
+        account: pda.toBase58(),
+      }),
     ).toThrow(RequestError);
 
     const owner = Keypair.generate().publicKey.toBase58();
     expect(() =>
-      parseSolanaPayRequest(new URLSearchParams({ amount: "0" }), {
+      parseSolanaPayRequest(new URLSearchParams({ amount: "0", spendKey }), {
         account: owner,
       }),
     ).toThrow(RequestError);
 
     expect(() =>
-      parseSolanaPayRequest(new URLSearchParams({ amount: "5000" }), {
+      parseSolanaPayRequest(new URLSearchParams({ amount: "5000", spendKey }), {
         account: owner,
       }),
     ).toThrow(RequestError);
+  });
+});
+
+describe("buildEntranceUrl", () => {
+  it("opens /attendee?amount=… inside Phantom's in-app browser", () => {
+    expect(buildEntranceUrl("https://tab-solana.vercel.app", "50")).toBe(
+      "https://phantom.com/ul/browse/https%3A%2F%2Ftab-solana.vercel.app%2Fattendee%3Famount%3D50?ref=https%3A%2F%2Ftab-solana.vercel.app",
+    );
   });
 });
 

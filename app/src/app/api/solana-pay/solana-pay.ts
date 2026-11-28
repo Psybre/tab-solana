@@ -28,7 +28,6 @@ export interface ParsedSolanaPayRequest {
   account: PublicKey;
   amount: bigint;
   spendKey: PublicKey;
-  usedFallbackSpendKey: boolean;
 }
 
 function parsePublicKeyField(raw: unknown, fieldName: string): PublicKey {
@@ -63,18 +62,37 @@ export function parseSolanaPayRequest(
     );
   }
 
+  // The spend key must be one the attendee app generated and stored: the app
+  // can only sign vouchers with that local key. A tab opened with any other
+  // key (e.g. the wallet itself) can never pay, and one tab per (event, owner)
+  // means the wallet would be stuck for the whole event.
   const rawSpendKey = searchParams.get("spendKey");
-  if (rawSpendKey) {
-    const spendKey = parsePublicKeyField(rawSpendKey, "spendKey");
-    return { account, amount, spendKey, usedFallbackSpendKey: false };
+  if (!rawSpendKey) {
+    throw new RequestError(
+      400,
+      "`spendKey` is required: open the tab from the TAB attendee page",
+    );
   }
+  const spendKey = parsePublicKeyField(rawSpendKey, "spendKey");
+  if (spendKey.equals(account)) {
+    throw new RequestError(400, "`spendKey` must not be the wallet address");
+  }
+  return { account, amount, spendKey };
+}
 
-  return {
-    account,
-    amount,
-    spendKey: account,
-    usedFallbackSpendKey: true,
-  };
+/**
+ * Entrance poster link: a Phantom "browse" universal link
+ * (https://docs.phantom.com/phantom-deeplinks/other-methods/browse) that opens
+ * `/attendee?amount=<amount>` inside Phantom's in-app browser. The attendee page
+ * creates the spend key on the phone and deposits through the sponsor, so a
+ * phone camera scan is enough and the tab can pay at stalls.
+ */
+export function buildEntranceUrl(origin: string, amountUsdc: string): string {
+  const target = new URL("/attendee", origin);
+  target.searchParams.set("amount", amountUsdc);
+  return `https://phantom.com/ul/browse/${encodeURIComponent(
+    target.toString(),
+  )}?ref=${encodeURIComponent(origin)}`;
 }
 
 /**
