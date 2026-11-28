@@ -78,8 +78,52 @@ function readPositiveU64(payload: JsonObject, field: string): bigint {
   return value;
 }
 
+const PHANTOM_BROWSE_HOSTS = new Set(["phantom.com", "phantom.app"]);
+const PHANTOM_BROWSE_PATH = "/ul/browse/";
+
+/**
+ * The order QR the stall shows: a Phantom "browse" universal link
+ * (https://docs.phantom.com/phantom-deeplinks/other-methods/browse) to
+ * `/attendee?order=<order JSON>`. Any phone camera or Google Lens opens the
+ * attendee page inside Phantom on the pay screen; the in-app scanner reads it
+ * too. The order JSON inside is the 4.1 contract payload, unchanged.
+ */
+export function orderLink(origin: string, order: OrderPayload): string {
+  const target = new URL("/attendee", origin);
+  target.searchParams.set("order", serializeOrder(order));
+  return `https://phantom.com${PHANTOM_BROWSE_PATH}${encodeURIComponent(
+    target.toString(),
+  )}?ref=${encodeURIComponent(origin)}`;
+}
+
+/** Returns the order JSON from an order link, or the text itself if it is not a link. */
+function unwrapOrderLink(raw: string): string {
+  const text = raw.trim();
+  if (!/^https?:\/\//i.test(text)) {
+    return text;
+  }
+  try {
+    let url = new URL(text);
+    if (
+      PHANTOM_BROWSE_HOSTS.has(url.hostname) &&
+      url.pathname.startsWith(PHANTOM_BROWSE_PATH)
+    ) {
+      url = new URL(
+        decodeURIComponent(url.pathname.slice(PHANTOM_BROWSE_PATH.length)),
+      );
+    }
+    const order = url.searchParams.get("order");
+    if (order) {
+      return order;
+    }
+  } catch {
+    // Falls through to the error below.
+  }
+  throw new PayloadError("This QR code is not a TAB code.");
+}
+
 export function parseOrder(raw: string): OrderPayload {
-  const payload = parseJsonObject(raw);
+  const payload = parseJsonObject(unwrapOrderLink(raw));
   if (payload.t !== ORDER_TYPE) {
     throw new PayloadError("This QR code is not a payment order.");
   }

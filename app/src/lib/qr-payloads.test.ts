@@ -2,6 +2,7 @@ import { Keypair } from "@solana/web3.js";
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
+  orderLink,
   parseOrder,
   parseVoucher,
   PayloadError,
@@ -53,6 +54,40 @@ describe("parseOrder", () => {
     ];
     for (const change of changes) {
       const raw = JSON.stringify({ ...validOrder, ...change });
+      assert.throws(() => parseOrder(raw), PayloadError, raw);
+    }
+  });
+});
+
+describe("orderLink", () => {
+  const origin = "https://tab-solana.vercel.app";
+
+  it("is an https Phantom browse link to /attendee?order=… that parseOrder reads", () => {
+    const order = parseOrder(JSON.stringify(validOrder));
+    const link = orderLink(origin, order);
+
+    assert.ok(link.startsWith("https://phantom.com/ul/browse/https%3A%2F%2Ftab-solana.vercel.app%2Fattendee%3Forder%3D"));
+    assert.ok(link.endsWith(`?ref=${encodeURIComponent(origin)}`));
+    const parsed = parseOrder(link);
+    assert.ok(parsed.stall.equals(stall));
+    assert.equal(parsed.amount, 8_000_000n);
+    assert.equal(parsed.stallName, "Tacos Lupita");
+  });
+
+  it("also reads the plain /attendee?order=… page URL", () => {
+    const url = new URL("/attendee", origin);
+    url.searchParams.set("order", JSON.stringify(validOrder));
+    assert.equal(parseOrder(url.toString()).amount, 8_000_000n);
+  });
+
+  it("rejects links without a valid order", () => {
+    const bad = new URL("/attendee", origin);
+    bad.searchParams.set("order", JSON.stringify({ ...validOrder, amount: "0" }));
+    for (const raw of [
+      `${origin}/attendee`,
+      "https://phantom.com/ul/browse/not%20a%20url?ref=x",
+      bad.toString(),
+    ]) {
       assert.throws(() => parseOrder(raw), PayloadError, raw);
     }
   });
