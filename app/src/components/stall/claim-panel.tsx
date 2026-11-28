@@ -20,8 +20,9 @@ const countVouchers = (count: number) =>
 function ClaimResult({ report }: { report: ClaimReport }) {
   return (
     <>
+      {/* "Last claim": newer vouchers may be waiting by now. */}
       <Notice>
-        Claimed {countVouchers(report.claimedVouchers)} on Solana.
+        Last claim: {countVouchers(report.claimedVouchers)} settled on Solana.
       </Notice>
       {report.shortfalls.map((shortfall) => (
         <Notice key={shortfall.tab.toBase58()} tone="warning">

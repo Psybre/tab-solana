@@ -6,7 +6,12 @@ import {
 import { decodeEvent, decodeStall } from "../program/accounts";
 import type { ClaimTarget } from "../program/claim-vouchers";
 import type { TabProgram } from "../program/tab-program";
-import type { StallScope } from "./stall-store";
+import {
+  loadOfflineCap,
+  loadSnapshot,
+  loadVoucherBook,
+  type StallScope,
+} from "./stall-store";
 
 export async function loadStall(
   program: TabProgram,
@@ -26,5 +31,10 @@ export async function loadStall(
       "This wallet is not a registered stall for this event. Connect the stall's wallet.",
     );
   }
+  // Fails here, with a clear message, if the saved data is unreadable.
+  loadSnapshot(reader.store, scope);
+  loadVoucherBook(reader.store, scope);
+  loadOfflineCap(reader.store, scope);
+
   return { event: decodeEvent(program, scope.event, eventData), stall };
 }
