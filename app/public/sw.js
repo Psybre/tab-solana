@@ -1,9 +1,16 @@
 // Lets /stall open with no connection. Everything else goes to the network.
+//
+// One rule keeps it working: the saved stall page is only replaced once every
+// file it needs is saved. That includes code it loads later (the camera
+// scanner), which only the page knows, so a new page waits as "pending" until it
+// reports what it loaded.
 
 const CACHE_PREFIX = "tab-stall-";
 // Bump to drop everything saved by an earlier version of this file.
 const CACHE = `${CACHE_PREFIX}v1`;
 const SHELL = "/stall";
+/** Cache keys for pages not yet confirmed complete; never requested. */
+const PENDING_PREFIX = "/__pending-stall/";
 /** Build output: file names change with their content. */
 const STATIC_PREFIX = "/_next/static/";
 /** A weak signal must not keep the stall waiting for a page it already has. */
@@ -20,18 +27,38 @@ async function cacheMissing(urls) {
   );
 }
 
-/** Saves the stall page and the build files its HTML mentions. */
-async function cacheShell() {
+/** Saves `response` as the stall page, after the files its HTML mentions. */
+async function saveShell(response) {
+  const html = await response.clone().text();
+  const assets = new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g));
+  await cacheMissing([...assets]);
+  const cache = await caches.open(CACHE);
+  await cache.put(SHELL, response);
+}
+
+async function installShell() {
   const response = await fetch(SHELL, { cache: "reload" });
   if (!response.ok) {
     throw new Error(`${SHELL} answered ${response.status}`);
   }
-  const html = await response.clone().text();
+  await saveShell(response);
+}
+
+/** The page of client `clientId` has its files: make it the saved one. */
+async function promotePendingShell(clientId) {
   const cache = await caches.open(CACHE);
-  await cache.put(SHELL, response);
-  const assets = new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g));
-  // A bad match must not stop installation: the page reports what it loaded.
-  await Promise.allSettled([...assets].map((url) => cacheMissing([url])));
+  const pending = await cache.match(PENDING_PREFIX + clientId);
+  if (!pending) {
+    return;
+  }
+  await saveShell(pending);
+  const saved = await cache.keys();
+  await Promise.all(
+    saved
+      .map((request) => new URL(request.url).pathname)
+      .filter((pathname) => pathname.startsWith(PENDING_PREFIX))
+      .map((pathname) => cache.delete(pathname)),
+  );
 }
 
 async function deleteOldCaches() {
@@ -43,16 +70,24 @@ async function deleteOldCaches() {
   );
 }
 
+/**
+ * Stores a copy without delaying the response. A full or blocked storage must
+ * never turn a good download into a failed one.
+ */
+function keepCopy(event, cache, key, response) {
+  event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+}
+
 /** For build files: a saved copy can never be out of date. */
-async function cacheFirst(request) {
+async function cacheFirst(event) {
   const cache = await caches.open(CACHE);
-  const saved = await cache.match(request);
+  const saved = await cache.match(event.request);
   if (saved) {
     return saved;
   }
-  const response = await fetch(request);
+  const response = await fetch(event.request);
   if (response.ok) {
-    await cache.put(request, response.clone());
+    keepCopy(event, cache, event.request, response);
   }
   return response;
 }
@@ -60,33 +95,29 @@ async function cacheFirst(request) {
 /** The newest stall page when the network answers in time, else the saved one. */
 async function shellResponse(event) {
   const cache = await caches.open(CACHE);
-  const network = fetch(event.request).then(async (response) => {
-    if (response.ok) {
-      await cache.put(SHELL, response.clone());
-    }
-    return response;
-  });
-  // Lets a slow answer still refresh the saved copy.
-  event.waitUntil(network.catch(() => {}));
-
   const saved = await cache.match(SHELL);
-  if (!saved) {
-    return network;
+  const network = fetch(event.request);
+
+  const response = saved
+    ? await Promise.race([
+        network.then(
+          (fresh) => (fresh.ok ? fresh : saved),
+          () => saved,
+        ),
+        new Promise((resolve) => {
+          setTimeout(() => resolve(saved), NAVIGATION_TIMEOUT_MS);
+        }),
+      ])
+    : await network;
+
+  if (response !== saved && response.ok) {
+    keepCopy(event, cache, PENDING_PREFIX + event.resultingClientId, response);
   }
-  const timeout = new Promise((resolve) => {
-    setTimeout(() => resolve(saved), NAVIGATION_TIMEOUT_MS);
-  });
-  return Promise.race([
-    network.then(
-      (response) => (response.ok ? response : saved),
-      () => saved,
-    ),
-    timeout,
-  ]);
+  return response;
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(cacheShell().then(() => self.skipWaiting()));
+  event.waitUntil(installShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -100,7 +131,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.pathname.startsWith(STATIC_PREFIX)) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(cacheFirst(event));
   } else if (request.mode === "navigate" && url.pathname === SHELL) {
     event.respondWith(shellResponse(event));
   }
@@ -114,9 +145,11 @@ self.addEventListener("message", (event) => {
   }
   const [reply] = event.ports;
   event.waitUntil(
-    cacheMissing(event.data.urls).then(
-      () => reply.postMessage({ saved: true }),
-      () => reply.postMessage({ saved: false }),
-    ),
+    cacheMissing(event.data.urls)
+      .then(() => promotePendingShell(event.source.id))
+      .then(
+        () => reply.postMessage({ saved: true }),
+        () => reply.postMessage({ saved: false }),
+      ),
   );
 });
