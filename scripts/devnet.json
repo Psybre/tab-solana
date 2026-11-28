@@ -1,0 +1,39 @@
+{
+  "cluster": "devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "createdAt": "2026-11-28T05:51:45.838Z",
+  "programId": "DCBHdiSrF1nxZS84hFKG4J5MVb6X7Hp5WoYev9skMQZV",
+  "mint": "4tNqQTk1gWkqzZy6D4cwuNbs52G4XCMDi6c2so5ncNus",
+  "decimals": 6,
+  "mintAuthority": "HTsjkSzP7ZvVc6611J5CRsvPCLvv9a5nxsfVp7i6cZdA",
+  "freezeAuthority": null,
+  "event": "ABnPYSivsHT7GovHUe19RUQf1HTNKm9pKuLSRdfGkk95",
+  "eventId": "1795845098807",
+  "vault": "5CYbjrn7qgQphtBRJkacYb7LPERUaMKX1d62JLTn8dPn",
+  "feeBps": 500,
+  "endTs": 1796017898,
+  "settleTs": 1796018498,
+  "endIso": "2026-11-30T05:51:38.000Z",
+  "settleIso": "2026-11-30T06:01:38.000Z",
+  "organizer": "9GnNL9toe7EDS5Ue7RMUwgUs9EsefsAd9d75zYzZ1koh",
+  "organizerToken": "NHE3VQASxaTGxuVFsLqwfYKqGGboi1dCCtoopjBJjHY",
+  "stalls": [
+    {
+      "name": "Tacos Lupita",
+      "wallet": "BKC3vijPSjJ1i3GXMCbaFczJcVYM1P8rfd5Z8ccAUmzi",
+      "stall": "3xxR7FJeLADJfbSchk1gMyga6KAC6BMV6xxjtztiPqTX",
+      "token": "E4aiDH34AQLjNEPb7H7F2XXiKPgJAJNvvXstdUMMrCu3",
+      "keyFile": "keys/stall-tacos-lupita.json"
+    },
+    {
+      "name": "Bar Central",
+      "wallet": "3hvdR3KM6U5YjYRXXyUTFCjmjnVempFGVqBDTLhitRUW",
+      "stall": "2xL2c5XssyU49Rso4eyBvjJR369oXqHVi82ehLmbDCTf",
+      "token": "7dVK81Wy3WYJ6bd9oYB3xs5E87HbmshQ98W3s9e9Jgqz",
+      "keyFile": "keys/stall-bar-central.json"
+    }
+  ],
+  "sponsorFeePayer": "F4KFJbFsfhArBkiVRWUdPxR2tJVP3PH9HbWz64WWZwVL",
+  "attendee": "8n15TeJTVK9gntb5AmwhGAQrutFUR1gtmSaGKZnmFucm",
+  "attendeeToken": "FfHpTt4tmnmc9fUDHgk3smhe9ygEa3WEZ7oCrwsGtTiU"
+}
