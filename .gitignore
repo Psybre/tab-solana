@@ -12,7 +12,8 @@ dist/
 *.tsbuildinfo
 
 # Secrets: keypairs and env files (only .env.example is tracked)
-keys/*.json
+keys/*
+!keys/.gitkeep
 .env*
 !.env.example
 
