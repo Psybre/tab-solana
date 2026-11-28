@@ -1,14 +1,20 @@
 .tableWrapper {
   overflow: auto;
   max-inline-size: 100%;
-  max-block-size: min(440px, 65vh);
+  max-block-size: min(460px, 65vh);
   container-type: inline-size;
-  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
-  border-radius: 0.75rem;
+  background: rgba(14, 16, 24, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 40px -12px rgba(0, 0, 0, 0.65);
 }
 
 .tableWrapper:focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid #14f195;
   outline-offset: 2px;
 }
 
@@ -20,24 +26,26 @@
   --label-2: "Deposited";
   --label-3: "Claimed";
   --label-4: "Balance";
+  --label-5: "Status";
 }
 
 .table thead {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: var(--background);
+  background: rgba(12, 14, 22, 0.94);
+  backdrop-filter: blur(12px);
 }
 
 .table thead th {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem;
   text-align: end;
   font-size: 0.6875rem;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
-  border-block-end: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  letter-spacing: 0.06em;
+  color: rgba(244, 246, 251, 0.5);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
   white-space: nowrap;
 }
 
@@ -49,20 +57,26 @@
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: var(--background);
-  padding: 0.625rem 0.75rem;
+  background: rgba(14, 16, 24, 0.92);
+  padding: 0.75rem 1rem;
   text-align: start;
   font-weight: 500;
-  border-block-end: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.06);
   white-space: nowrap;
 }
 
 .table tbody td {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem;
   text-align: end;
   font-variant-numeric: tabular-nums;
-  border-block-end: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: rgba(244, 246, 251, 0.88);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.06);
   white-space: nowrap;
+}
+
+.table tbody tr:hover th,
+.table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .table tbody tr:last-child th,
@@ -70,7 +84,7 @@
   border-block-end: none;
 }
 
-@container (width < 360px) {
+@container (width < 420px) {
   .table,
   .table thead,
   .table tbody,
@@ -85,7 +99,7 @@
   }
 
   .table tbody tr {
-    border-block-end: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+    border-block-end: 1px solid rgba(255, 255, 255, 0.09);
     padding-block-end: 0.5rem;
   }
 
@@ -97,9 +111,9 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background: color-mix(in srgb, var(--foreground) 4%, var(--background));
-    border-block-end: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-    padding: 0.5rem 0.75rem;
+    background: rgba(22, 25, 38, 0.96);
+    border-block-end: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0.625rem 0.875rem;
   }
 
   .table tbody td {
@@ -108,14 +122,14 @@
     justify-content: space-between;
     gap: 0.75rem;
     border-block-end: none;
-    padding: 0.3rem 0.75rem;
+    padding: 0.35rem 0.875rem;
     text-align: end;
   }
 
   .table tbody td::before {
     font-family: var(--font-sans), sans-serif;
     font-size: 0.75rem;
-    color: color-mix(in srgb, var(--foreground) 60%, transparent);
+    color: rgba(244, 246, 251, 0.52);
   }
 
   .table tbody td:nth-child(2)::before {
@@ -128,5 +142,9 @@
 
   .table tbody td:nth-child(4)::before {
     content: var(--label-4);
+  }
+
+  .table tbody td:nth-child(5)::before {
+    content: var(--label-5);
   }
 }
