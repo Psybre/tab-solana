@@ -13,8 +13,17 @@ interface DepositFormProps {
   onDeposit: (amount: bigint) => Promise<void>;
 }
 
+/** `?amount=50` (from the entrance QR) pre-fills the deposit. */
+function amountFromUrl(): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  const raw = new URLSearchParams(window.location.search).get("amount") ?? "";
+  return parseUsdc(raw) === null ? "" : raw;
+}
+
 export function DepositForm({ settleTs, onDeposit }: DepositFormProps) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(amountFromUrl);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const amount = parseUsdc(text);
