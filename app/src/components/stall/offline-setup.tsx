@@ -7,6 +7,7 @@ import { formatUsdc, parseUsdc } from "@/lib/usdc";
 import { AmountField } from "../amount-field";
 import { Button } from "../button";
 import { Notice } from "../notice";
+import { OfflineReloadStatus } from "./offline-reload-status";
 
 interface OfflineSetupProps {
   snapshot: TabSnapshot | null;
@@ -42,6 +43,7 @@ export function OfflineSetup({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Offline setup</h2>
+      <OfflineReloadStatus />
       {snapshot ? (
         <p data-testid="saved-tabs" className="text-sm">
           {snapshot.tabs.size} open tabs saved, updated{" "}
