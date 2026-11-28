@@ -1,4 +1,4 @@
-import type { StallAccount, TabAccount } from "@/lib/program/accounts";
+import type { StallAccount, TabAccount } from "../../lib/program/accounts";
 import type {
   DashboardData,
   DashboardTotals,

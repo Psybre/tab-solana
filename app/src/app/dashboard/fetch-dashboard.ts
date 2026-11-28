@@ -7,9 +7,9 @@ import {
   decodeStall,
   decodeStallClaim,
   decodeTab,
-} from "@/lib/program/accounts";
-import { createTabProgram, type TabProgram } from "@/lib/program/tab-program";
-import { withTimeout } from "@/lib/with-timeout";
+} from "../../lib/program/accounts";
+import { createTabProgram, type TabProgram } from "../../lib/program/tab-program";
+import { withTimeout } from "../../lib/with-timeout";
 import { buildDashboardData } from "./ledger";
 import type {
   DashboardData,
