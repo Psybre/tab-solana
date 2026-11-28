@@ -1,6 +1,7 @@
 "use client";
 
 import { useConnection } from "@solana/wallet-adapter-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/notice";
 import { EVENT_ADDRESS, PROGRAM_ID } from "@/lib/config";
@@ -226,14 +227,22 @@ export function DashboardView() {
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isOffline || loading || refreshing}
-            className="min-h-9 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:bg-foreground/5 disabled:opacity-40"
-          >
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard/entrance-qr"
+              className="min-h-9 inline-flex items-center rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:bg-foreground/5"
+            >
+              Entrance QR
+            </Link>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isOffline || loading || refreshing}
+              className="min-h-9 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:bg-foreground/5 disabled:opacity-40"
+            >
+              {refreshing ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
           {data && (
             <span className="font-mono text-[11px] tabular-nums text-foreground/50">
               Updated {formatUpdatedTime(data.fetchedAt)}
