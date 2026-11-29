@@ -1,6 +1,6 @@
 export type Locale = "en" | "es" | "fr";
 
-export type ThemePreset = "aurora" | "sunset" | "mint" | "contrast";
+export type ThemePreset = "aurora" | "light" | "sunset" | "mint" | "contrast";
 
 export interface AppPreferences {
   locale: Locale;
@@ -25,6 +25,7 @@ export const PREFERENCES_STORAGE_KEY = "tab.preferences.v1";
 const VALID_LOCALES = new Set<Locale>(["en", "es", "fr"]);
 const VALID_THEMES = new Set<ThemePreset>([
   "aurora",
+  "light",
   "sunset",
   "mint",
   "contrast",

@@ -12,22 +12,27 @@ const THEME_SWATCHES: { id: ThemePreset; gradient: string; ring: string }[] = [
   {
     id: "aurora",
     gradient: "linear-gradient(110deg, #9945FF 0%, #03E1FF 52%, #14F195 100%)",
-    ring: "border-[#14F195]/60",
+    ring: "border-[#14F195]/70",
+  },
+  {
+    id: "light",
+    gradient: "linear-gradient(110deg, #F8FAFC 0%, #E2E8F0 52%, #7C3AED 100%)",
+    ring: "border-[#7C3AED]/70",
   },
   {
     id: "sunset",
     gradient: "linear-gradient(110deg, #FF4D6D 0%, #FF9E00 55%, #FFD166 100%)",
-    ring: "border-[#FF9E00]/65",
+    ring: "border-[#FF9E00]/75",
   },
   {
     id: "mint",
     gradient: "linear-gradient(110deg, #00BBF9 0%, #00F5D4 55%, #14F195 100%)",
-    ring: "border-[#00F5D4]/65",
+    ring: "border-[#00F5D4]/75",
   },
   {
     id: "contrast",
     gradient: "linear-gradient(110deg, #000000 0%, #14F195 50%, #FFFFFF 100%)",
-    ring: "border-white/80",
+    ring: "border-white/85",
   },
 ];
 
@@ -190,7 +195,7 @@ export function SettingsSheet() {
         onClick={(event) => {
           if (event.target === dialogRef.current) closeModal();
         }}
-        className="m-auto w-[min(94vw,480px)] max-h-[88dvh] overflow-y-auto rounded-3xl border border-white/15 bg-[#0a0c14]/95 p-0 text-white shadow-[0_28px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        className="tab-settings-dialog m-auto w-[min(94vw,480px)] max-h-[88dvh] overflow-y-auto rounded-3xl border border-white/15 bg-[#0a0c14]/95 p-0 text-white shadow-[0_28px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       >
         {open && (
           <div className="flex flex-col gap-5 p-5 sm:p-6">

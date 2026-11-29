@@ -26,69 +26,91 @@ html[data-theme="aurora"] {
   color-scheme: dark;
 }
 
+html[data-theme="light"] {
+  --background: #f3f5fa;
+  --foreground: #0b0e17;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-strong: #ffffff;
+  --border-glass: rgba(15, 23, 42, 0.11);
+  --border-glass-strong: rgba(15, 23, 42, 0.18);
+  --accent-1: #7c3aed;
+  --accent-2: #0284c7;
+  --accent-3: #059669;
+  --cta-mid: #2563eb;
+  --ribbon-c1: rgba(124, 58, 237, 0.2);
+  --ribbon-c2: rgba(2, 132, 199, 0.16);
+  --ribbon-c3: rgba(5, 150, 105, 0.18);
+  --blob-bottom: rgba(124, 58, 237, 0.12);
+  --blob-top: rgba(16, 185, 129, 0.12);
+  --aurora-panel-1: rgba(124, 58, 237, 0.08);
+  --aurora-panel-2: rgba(255, 255, 255, 0.96);
+  --aurora-panel-3: rgba(16, 185, 129, 0.09);
+  color-scheme: light;
+}
+
 html[data-theme="sunset"] {
-  --background: #09050a;
-  --foreground: #fdf6f7;
-  --surface: rgba(20, 12, 18, 0.84);
-  --surface-strong: rgba(28, 16, 24, 0.92);
-  --border-glass: rgba(255, 190, 180, 0.13);
-  --border-glass-strong: rgba(255, 190, 180, 0.22);
-  --accent-1: #ff4d6d;
-  --accent-2: #ff9e00;
+  --background: #14060b;
+  --foreground: #fff5f6;
+  --surface: rgba(34, 14, 22, 0.86);
+  --surface-strong: rgba(44, 18, 28, 0.94);
+  --border-glass: rgba(255, 165, 130, 0.22);
+  --border-glass-strong: rgba(255, 190, 130, 0.34);
+  --accent-1: #ff3d68;
+  --accent-2: #ff9100;
   --accent-3: #ffd166;
-  --cta-mid: #ff7b39;
-  --ribbon-c1: rgba(255, 77, 109, 0.52);
-  --ribbon-c2: rgba(255, 158, 0, 0.4);
-  --ribbon-c3: rgba(255, 209, 102, 0.44);
-  --blob-bottom: rgba(255, 77, 109, 0.26);
-  --blob-top: rgba(255, 158, 0, 0.2);
-  --aurora-panel-1: rgba(255, 77, 109, 0.22);
-  --aurora-panel-2: rgba(24, 14, 20, 0.84);
-  --aurora-panel-3: rgba(255, 158, 0, 0.18);
+  --cta-mid: #ff6d3b;
+  --ribbon-c1: rgba(255, 61, 104, 0.65);
+  --ribbon-c2: rgba(255, 145, 0, 0.55);
+  --ribbon-c3: rgba(255, 209, 102, 0.52);
+  --blob-bottom: rgba(255, 61, 104, 0.34);
+  --blob-top: rgba(255, 145, 0, 0.3);
+  --aurora-panel-1: rgba(255, 61, 104, 0.28);
+  --aurora-panel-2: rgba(36, 14, 22, 0.88);
+  --aurora-panel-3: rgba(255, 158, 0, 0.24);
   color-scheme: dark;
 }
 
 html[data-theme="mint"] {
-  --background: #04090c;
-  --foreground: #f2fbfa;
-  --surface: rgba(8, 18, 22, 0.84);
-  --surface-strong: rgba(12, 26, 32, 0.92);
-  --border-glass: rgba(120, 255, 225, 0.13);
-  --border-glass-strong: rgba(120, 255, 225, 0.22);
+  --background: #031015;
+  --foreground: #f0fdfb;
+  --surface: rgba(7, 26, 34, 0.86);
+  --surface-strong: rgba(10, 34, 44, 0.94);
+  --border-glass: rgba(0, 245, 212, 0.22);
+  --border-glass-strong: rgba(0, 245, 212, 0.34);
   --accent-1: #00bbf9;
   --accent-2: #00f5d4;
   --accent-3: #14f195;
   --cta-mid: #00d9c0;
-  --ribbon-c1: rgba(0, 187, 249, 0.48);
-  --ribbon-c2: rgba(0, 245, 212, 0.4);
-  --ribbon-c3: rgba(20, 241, 149, 0.48);
-  --blob-bottom: rgba(0, 187, 249, 0.24);
-  --blob-top: rgba(20, 241, 149, 0.22);
-  --aurora-panel-1: rgba(0, 187, 249, 0.2);
-  --aurora-panel-2: rgba(10, 22, 28, 0.84);
-  --aurora-panel-3: rgba(20, 241, 149, 0.2);
+  --ribbon-c1: rgba(0, 187, 249, 0.62);
+  --ribbon-c2: rgba(0, 245, 212, 0.54);
+  --ribbon-c3: rgba(20, 241, 149, 0.56);
+  --blob-bottom: rgba(0, 187, 249, 0.34);
+  --blob-top: rgba(0, 245, 212, 0.3);
+  --aurora-panel-1: rgba(0, 187, 249, 0.26);
+  --aurora-panel-2: rgba(8, 28, 36, 0.88);
+  --aurora-panel-3: rgba(0, 245, 212, 0.24);
   color-scheme: dark;
 }
 
 html[data-theme="contrast"] {
   --background: #000000;
   --foreground: #ffffff;
-  --surface: #0a0a0c;
-  --surface-strong: #121216;
-  --border-glass: rgba(255, 255, 255, 0.28);
-  --border-glass-strong: rgba(255, 255, 255, 0.45);
+  --surface: #09090b;
+  --surface-strong: #111114;
+  --border-glass: rgba(255, 255, 255, 0.36);
+  --border-glass-strong: rgba(255, 255, 255, 0.6);
   --accent-1: #ffffff;
   --accent-2: #14f195;
   --accent-3: #14f195;
   --cta-mid: #14f195;
-  --ribbon-c1: rgba(20, 241, 149, 0.14);
-  --ribbon-c2: rgba(255, 255, 255, 0.08);
-  --ribbon-c3: rgba(20, 241, 149, 0.14);
-  --blob-bottom: rgba(20, 241, 149, 0.08);
-  --blob-top: rgba(255, 255, 255, 0.06);
-  --aurora-panel-1: rgba(20, 241, 149, 0.14);
-  --aurora-panel-2: #0a0a0c;
-  --aurora-panel-3: rgba(255, 255, 255, 0.08);
+  --ribbon-c1: rgba(20, 241, 149, 0.08);
+  --ribbon-c2: rgba(255, 255, 255, 0.04);
+  --ribbon-c3: rgba(20, 241, 149, 0.08);
+  --blob-bottom: rgba(0, 0, 0, 0);
+  --blob-top: rgba(0, 0, 0, 0);
+  --aurora-panel-1: rgba(20, 241, 149, 0.12);
+  --aurora-panel-2: #09090b;
+  --aurora-panel-3: rgba(255, 255, 255, 0.06);
   color-scheme: dark;
 }
 
@@ -104,7 +126,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  transition: background-color 220ms ease;
+  transition: background-color 220ms ease, color 180ms ease;
 }
 
 /* Solana Aurora Pass — Dynamic Theme Surfaces */
@@ -214,6 +236,164 @@ html[data-theme="contrast"] .solana-cta {
 
 .solana-cta:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+/* ========================================================================
+   Theme-aware Header & Accent Remapping (Sunset / Mint / Contrast)
+   ======================================================================== */
+html[data-theme="sunset"] .tab-header {
+  background-color: rgba(20, 6, 11, 0.84) !important;
+  border-color: rgba(255, 165, 130, 0.2) !important;
+}
+
+html[data-theme="sunset"] .tab-settings-dialog {
+  background-color: rgba(28, 10, 17, 0.97) !important;
+  border-color: rgba(255, 165, 130, 0.28) !important;
+}
+
+html[data-theme="sunset"] .text-\[\#14F195\] {
+  color: #ffd166 !important;
+}
+
+html[data-theme="sunset"] .bg-\[\#14F195\] {
+  background-color: #ff9100 !important;
+}
+
+html[data-theme="sunset"] .bg-\[\#14F195\]\/10,
+html[data-theme="sunset"] .bg-\[\#14F195\]\/14,
+html[data-theme="sunset"] .bg-\[\#14F195\]\/15,
+html[data-theme="sunset"] .bg-\[\#14F195\]\/25 {
+  background-color: rgba(255, 145, 0, 0.18) !important;
+}
+
+html[data-theme="sunset"] .border-\[\#14F195\]\/30,
+html[data-theme="sunset"] .border-\[\#14F195\]\/40,
+html[data-theme="sunset"] .border-\[\#14F195\]\/50,
+html[data-theme="sunset"] .border-\[\#14F195\]\/60 {
+  border-color: rgba(255, 190, 90, 0.5) !important;
+}
+
+html[data-theme="mint"] .tab-header {
+  background-color: rgba(3, 16, 21, 0.86) !important;
+  border-color: rgba(0, 245, 212, 0.2) !important;
+}
+
+html[data-theme="mint"] .tab-settings-dialog {
+  background-color: rgba(6, 22, 29, 0.97) !important;
+  border-color: rgba(0, 245, 212, 0.28) !important;
+}
+
+html[data-theme="mint"] .text-\[\#14F195\] {
+  color: #00f5d4 !important;
+}
+
+/* ========================================================================
+   Daylight Light Mode — Crisp Apple/Stripe Light UI across all pages
+   ======================================================================== */
+html[data-theme="light"] .tab-header {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="light"] .tab-settings-dialog {
+  background-color: #ffffff !important;
+  color: #0b0e17 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22) !important;
+}
+
+html[data-theme="light"] .glass-panel,
+html[data-theme="light"] .glass-kpi,
+html[data-theme="light"] .glass-panel-aurora {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 14px 36px -16px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .glass-kpi {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+html[data-theme="light"] .text-white {
+  color: #0b0e17 !important;
+}
+
+html[data-theme="light"] .solana-cta,
+html[data-theme="light"] .solana-cta .text-white {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .text-white\/90,
+html[data-theme="light"] .text-white\/85,
+html[data-theme="light"] .text-white\/80 {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .text-white\/75,
+html[data-theme="light"] .text-white\/70,
+html[data-theme="light"] .text-white\/65,
+html[data-theme="light"] .text-white\/60 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .text-white\/55,
+html[data-theme="light"] .text-white\/50,
+html[data-theme="light"] .text-white\/45,
+html[data-theme="light"] .text-white\/40,
+html[data-theme="light"] .text-white\/35 {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/15,
+html[data-theme="light"] .border-white\/\[0\.08\] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] .bg-white\/\[0\.03\],
+html[data-theme="light"] .bg-white\/\[0\.04\],
+html[data-theme="light"] .bg-white\/\[0\.05\],
+html[data-theme="light"] .bg-white\/\[0\.06\],
+html[data-theme="light"] .bg-white\/\[0\.07\],
+html[data-theme="light"] .bg-white\/\[0\.08\],
+html[data-theme="light"] .bg-white\/\[0\.09\],
+html[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="light"] .bg-black\/40,
+html[data-theme="light"] .bg-black\/50,
+html[data-theme="light"] .bg-black\/55 {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] .text-\[\#14F195\] {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .bg-\[\#14F195\] {
+  background-color: #059669 !important;
+}
+
+html[data-theme="light"] .bg-\[\#14F195\]\/10,
+html[data-theme="light"] .bg-\[\#14F195\]\/14,
+html[data-theme="light"] .bg-\[\#14F195\]\/15,
+html[data-theme="light"] .bg-\[\#14F195\]\/25 {
+  background-color: rgba(5, 150, 105, 0.12) !important;
+}
+
+html[data-theme="light"] .border-\[\#14F195\]\/30,
+html[data-theme="light"] .border-\[\#14F195\]\/40,
+html[data-theme="light"] .border-\[\#14F195\]\/50,
+html[data-theme="light"] .border-\[\#14F195\]\/60 {
+  border-color: rgba(5, 150, 105, 0.35) !important;
+}
+
+html[data-theme="light"] .wallet-adapter-button-trigger,
+html[data-theme="light"] .wallet-adapter-button {
+  color: #0b0e17 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
 }
 
 /* Override @solana/wallet-adapter-react-ui default purple block */

@@ -6,7 +6,7 @@ import { useT } from "./preferences-provider";
 import { VIEW_LIST } from "./views";
 
 function ViewIcon({ href, active }: { href: string; active: boolean }) {
-  const stroke = active ? "#14F195" : "currentColor";
+  const stroke = active ? "var(--accent-3)" : "currentColor";
   if (href === "/attendee") {
     return (
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
