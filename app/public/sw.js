@@ -7,7 +7,7 @@
 
 const CACHE_PREFIX = "tab-stall-";
 // Bump to drop everything saved by an earlier version of this file.
-const CACHE = `${CACHE_PREFIX}v1`;
+const CACHE = `${CACHE_PREFIX}v2`;
 const SHELL = "/stall";
 /** Cache keys for pages not yet confirmed complete; never requested. */
 const PENDING_PREFIX = "/__pending-stall/";
