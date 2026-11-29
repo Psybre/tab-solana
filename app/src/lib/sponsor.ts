@@ -7,6 +7,7 @@ import {
   type TransactionInstruction,
 } from "@solana/web3.js";
 import { waitForConfirmation } from "./confirm-signature";
+import { withSponsoredComputeBudget } from "./sponsored-compute-budget";
 import { withTimeout } from "./with-timeout";
 
 // Client side of app/src/app/api/sponsor: the sponsor pays the network fee and the
@@ -50,7 +51,9 @@ export async function sendSponsored(
   baseFetch: typeof fetch = fetch,
 ): Promise<string> {
   const latest = await withTimeout(connection.getLatestBlockhash());
-  const unsigned = new Transaction({ feePayer, ...latest }).add(...instructions);
+  const unsigned = new Transaction({ feePayer, ...latest }).add(
+    ...withSponsoredComputeBudget(instructions),
+  );
   // No timeout here: the person may take their time approving in the wallet.
   const signed = await signTransaction(unsigned);
   const serialized = signed.serialize({ requireAllSignatures: false, verifySignatures: false });

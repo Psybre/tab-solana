@@ -1,4 +1,5 @@
 import {
+  ComputeBudgetProgram,
   Keypair,
   SystemProgram,
   Transaction,
@@ -7,6 +8,11 @@ import {
 } from "@solana/web3.js";
 import { describe, expect, it, vi } from "vitest";
 import { fetchSponsorFeePayer, requestTestUsdc, sendSponsored } from "./sponsor";
+import {
+  SPONSORED_CU_LIMIT,
+  SPONSORED_CU_PRICE_MICRO_LAMPORTS,
+  withSponsoredComputeBudget,
+} from "./sponsored-compute-budget";
 
 const sponsor = Keypair.generate().publicKey;
 const owner = Keypair.generate();
@@ -52,6 +58,27 @@ describe("sendSponsored", () => {
     expect(posted!.feePayer!.equals(sponsor)).toBe(true);
     const ownerSig = posted!.signatures.find((s) => s.publicKey.equals(owner.publicKey));
     expect(ownerSig?.signature).not.toBeNull();
+    expect(posted!.instructions[0]!.programId.equals(ComputeBudgetProgram.programId)).toBe(true);
+    expect(posted!.instructions[1]!.programId.equals(ComputeBudgetProgram.programId)).toBe(true);
+    expect(posted!.instructions[0]!).toEqual(ComputeBudgetProgram.setComputeUnitLimit({ units: SPONSORED_CU_LIMIT }));
+    expect(posted!.instructions[1]!).toEqual(
+      ComputeBudgetProgram.setComputeUnitPrice({ microLamports: SPONSORED_CU_PRICE_MICRO_LAMPORTS }),
+    );
+  });
+
+  it("does not add a second compute budget when the caller already set one", async () => {
+    const signTransaction = vi.fn(async <T,>(tx: T) => tx);
+    let posted: Transaction | undefined;
+    const fakeFetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      const { transaction } = JSON.parse(String(init!.body));
+      posted = Transaction.from(Buffer.from(transaction, "base64"));
+      return Response.json({ signature: "sig123", confirmed: true });
+    });
+    const limit = ComputeBudgetProgram.setComputeUnitLimit({ units: 80_000 });
+    await sendSponsored(connection, signTransaction as never, sponsor, [limit, ix], fakeFetch as unknown as typeof fetch);
+    const budgetIxs = posted!.instructions.filter((i) => i.programId.equals(ComputeBudgetProgram.programId));
+    expect(budgetIxs).toHaveLength(1);
+    expect(budgetIxs[0]!).toEqual(limit);
   });
 
   it("shows the sponsor's refusal to the person", async () => {
@@ -71,5 +98,18 @@ describe("requestTestUsdc", () => {
     expect(JSON.parse(String((f.mock.calls[0] as unknown[])[1] && (f.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({
       wallet: owner.publicKey.toBase58(),
     });
+  });
+});
+
+describe("withSponsoredComputeBudget", () => {
+  it("prepends a limit and a price, and leaves an existing budget alone", () => {
+    const withBudget = withSponsoredComputeBudget([ix]);
+    expect(withBudget).toHaveLength(3);
+    expect(withBudget[0]!).toEqual(ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }));
+    expect(withBudget[1]!).toEqual(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000 }));
+    expect(withBudget[2]).toBe(ix);
+
+    const already = [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }), ix];
+    expect(withSponsoredComputeBudget(already)).toBe(already);
   });
 });

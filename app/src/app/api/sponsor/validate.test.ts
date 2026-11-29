@@ -79,6 +79,35 @@ describe("sponsor accepts", () => {
     expect(validateSponsorTransaction(tx, policy)).toEqual({ subject: owner.toBase58(), kind: "open_tab" });
   });
 
+  it("a client-shaped deposit (200k CU at 1,000 µlamports) and a wallet-set price that stays under the total fee cap", () => {
+    expect(validateSponsorTransaction(
+      v0([
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000 }),
+        openTab(),
+      ]),
+      policy,
+    ).kind).toBe("open_tab");
+    // 400k CU * 2_000_000 µlamports / 1e6 = 800_000 lamports, exactly the cap.
+    expect(validateSponsorTransaction(
+      v0([
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 2_000_000 }),
+        openTab(),
+      ]),
+      policy,
+    ).kind).toBe("open_tab");
+    // High unit price, modest limit: 80k * 10_000_000 / 1e6 = 800_000 lamports.
+    expect(validateSponsorTransaction(
+      v0([
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 80_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000_000 }),
+        openTab(),
+      ]),
+      policy,
+    ).kind).toBe("open_tab");
+  });
+
   it("a legacy transaction with only open_tab", () => {
     const legacy = new Transaction({ feePayer: sponsor, recentBlockhash: blockhash }).add(openTab());
     const tx = VersionedTransaction.deserialize(legacy.serialize({ requireAllSignatures: false, verifySignatures: false }));
@@ -138,8 +167,22 @@ describe("sponsor rejects", () => {
     expectRejected(v0([recover, openTab()]), /only associated token account creation/);
   });
 
-  it("a compute unit price above the cap, or heap frame requests", () => {
-    expectRejected(v0([ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_001 }), openTab()]), /price too high/);
+  it("a priority fee above the total cap, a compute unit limit above the cap, or heap frame requests", () => {
+    // 400k CU * 2_000_003 µlamports / 1e6 = 800_001 lamports > 800_000 cap.
+    expectRejected(
+      v0([
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 2_000_003 }),
+        openTab(),
+      ]),
+      /priority fee too high/,
+    );
+    // No explicit limit: default is 200k CU per instruction (price + open_tab = 400k).
+    expectRejected(
+      v0([ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 2_000_003 }), openTab()]),
+      /priority fee too high/,
+    );
+    expectRejected(v0([ComputeBudgetProgram.setComputeUnitLimit({ units: 400_001 }), openTab()]), /limit above/);
     expectRejected(v0([ComputeBudgetProgram.requestHeapFrame({ bytes: 64 * 1024 }), openTab()]), /not allowed/);
   });
 

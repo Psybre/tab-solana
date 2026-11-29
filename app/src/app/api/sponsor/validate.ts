@@ -6,14 +6,35 @@ import { RequestError } from "../_shared/server-config";
 // T22: the sponsor co-signs as fee payer ONLY when every instruction is one of:
 //   - TAB `open_tab` or `refund` for the configured event
 //   - Associated Token Account create / create-idempotent for the event's mint
-//   - Compute Budget set-limit / set-price (price capped) / set-loaded-accounts-data-size
+//   - Compute Budget set-limit / set-price (total priority fee capped) / set-loaded-accounts-data-size
 // and the sponsor key appears nowhere except as fee payer, `open_tab.payer`, `refund.caller`
 // or the ATA `payer`. Everything else is rejected.
 
 export const MAX_INSTRUCTIONS = 6;
-/** Priority fee cap: at 200k CU this is at most 2,000 lamports. */
-export const MAX_CU_PRICE_MICRO_LAMPORTS = 10_000n;
 export const MAX_CU_LIMIT = 400_000;
+/**
+ * Max priority fee the sponsor will pay, in lamports (800_000 = 0.0008 SOL).
+ *
+ * This is `compute_unit_limit * compute_unit_price_micro_lamports / 1_000_000`,
+ * the same formula the Solana runtime uses. Equivalent to 2_000_000 microLamports
+ * at the 400_000 CU cap, or 4_000_000 microLamports at a 200_000 CU limit.
+ *
+ * We cap the total fee, not the unit price alone, so a wallet that injects a
+ * high `setComputeUnitPrice` with a modest limit can still pass, while a high
+ * price with a large (or default) limit cannot drain the sponsor. The previous
+ * unit-price cap of 10_000 microLamports rejected Phantom mobile, which adds
+ * its own price when the dapp did not set one
+ * (https://docs.phantom.com/developer-powertools/solana-priority-fees).
+ */
+export const MAX_PRIORITY_FEE_LAMPORTS = 800_000n;
+const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000n;
+/** Solana's default when the tx has no SetComputeUnitLimit instruction. */
+const DEFAULT_CU_PER_INSTRUCTION = 200_000;
+const MAX_TX_CU = 1_400_000;
+
+export function priorityFeeLamports(limit: number, priceMicroLamports: bigint): bigint {
+  return (BigInt(limit) * priceMicroLamports) / MICRO_LAMPORTS_PER_LAMPORT;
+}
 
 const disc = (name: string) =>
   Buffer.from(idl.instructions.find((i: { name: string }) => i.name === name)!.discriminator);
@@ -53,6 +74,8 @@ export function validateSponsorTransaction(tx: VersionedTransaction, policy: Spo
 
   let result: Validated | null = null;
   const seenBudget = new Set<number>();
+  let cuLimit: number | null = null;
+  let cuPrice: bigint | null = null;
 
   ixs.forEach((ix, n) => {
     const programKey = keys[ix.programIdIndex];
@@ -68,9 +91,11 @@ export function validateSponsorTransaction(tx: VersionedTransaction, policy: Spo
       if (kind === undefined || seenBudget.has(kind)) reject("duplicate or empty compute budget instruction");
       seenBudget.add(kind!);
       if (kind === 2 && data.length === 5) {
-        if (data.readUInt32LE(1) > MAX_CU_LIMIT) reject(`compute unit limit above ${MAX_CU_LIMIT}`);
+        const limit = data.readUInt32LE(1);
+        if (limit > MAX_CU_LIMIT) reject(`compute unit limit above ${MAX_CU_LIMIT}`);
+        cuLimit = limit;
       } else if (kind === 3 && data.length === 9) {
-        if (data.readBigUInt64LE(1) > MAX_CU_PRICE_MICRO_LAMPORTS) reject("compute unit price too high");
+        cuPrice = data.readBigUInt64LE(1);
       } else if (kind === 4 && data.length === 5) {
         // loaded accounts data size limit: harmless
       } else {
@@ -117,5 +142,13 @@ export function validateSponsorTransaction(tx: VersionedTransaction, policy: Spo
   // Assigned inside the callback above, which TypeScript does not track.
   const found = result as Validated | null;
   if (!found || found.kind === "ata") reject("nothing to sponsor: include open_tab or refund");
+
+  if (cuPrice !== null && cuPrice > 0n) {
+    const effectiveLimit = cuLimit ?? Math.min(MAX_TX_CU, DEFAULT_CU_PER_INSTRUCTION * ixs.length);
+    if (priorityFeeLamports(effectiveLimit, cuPrice) > MAX_PRIORITY_FEE_LAMPORTS) {
+      reject("priority fee too high");
+    }
+  }
+
   return found!;
 }

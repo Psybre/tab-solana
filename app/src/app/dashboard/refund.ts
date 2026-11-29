@@ -12,6 +12,7 @@ import { Buffer } from "buffer";
 import { waitForConfirmation } from "../../lib/confirm-signature";
 import { createTabProgram, type TabProgram } from "../../lib/program/tab-program";
 import { fetchSponsorFeePayer } from "../../lib/sponsor";
+import { withSponsoredComputeBudget } from "../../lib/sponsored-compute-budget";
 import { withTimeout } from "../../lib/with-timeout";
 
 export interface RefundTarget {
@@ -84,7 +85,7 @@ export async function triggerSponsoredRefund(
     feePayer,
     blockhash: latest.blockhash,
     lastValidBlockHeight: latest.lastValidBlockHeight,
-  }).add(ix);
+  }).add(...withSponsoredComputeBudget([ix]));
 
   const serialized = tx.serialize({
     requireAllSignatures: false,

@@ -7,6 +7,7 @@ import {
 import type { EventAccount } from "../../../lib/program/accounts";
 import { buildOpenTabInstruction } from "../../../lib/program/open-tab";
 import type { TabProgram } from "../../../lib/program/tab-program";
+import { withSponsoredComputeBudget } from "../../../lib/sponsored-compute-budget";
 import { formatUsdc, parseUsdc } from "../../../lib/usdc";
 import { RequestError } from "../_shared/server-config";
 import {
@@ -155,7 +156,7 @@ export async function buildSolanaPayOpenTabTx({
     feePayer,
     blockhash,
     lastValidBlockHeight,
-  }).add(ix);
+  }).add(...withSponsoredComputeBudget([ix]));
 
   const serializedUnsigned = tx.serialize({
     requireAllSignatures: false,

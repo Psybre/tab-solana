@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PROGRAM_ID } from "../../lib/config";
 import { createTabProgram } from "../../lib/program/tab-program";
 import { validateSponsorTransaction } from "../api/sponsor/validate";
+import { withSponsoredComputeBudget } from "../../lib/sponsored-compute-budget";
 import { buildRefundInstruction, formatCountdown } from "./refund";
 
 describe("formatCountdown", () => {
@@ -39,7 +40,7 @@ describe("buildRefundInstruction", () => {
       feePayer: sponsor,
       blockhash: "11111111111111111111111111111111",
       lastValidBlockHeight: 100,
-    }).add(ix);
+    }).add(...withSponsoredComputeBudget([ix]));
 
     const versioned = VersionedTransaction.deserialize(
       tx.serialize({ requireAllSignatures: false, verifySignatures: false }),
