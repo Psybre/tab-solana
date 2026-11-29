@@ -138,7 +138,7 @@ TAB is not "a payments app that happens to be on a blockchain". The design depen
 
 **Why not another chain or an L2?**
 
-- The core trick, *verify an Ed25519 signature made by a browser key cheaply inside a program*, is a native, documented feature on Solana (the Ed25519 program). On EVM chains, Ed25519 is not a standard precompile, so it would mean custom verification code or a different signature scheme that browsers and phones don't produce as easily.
+- The core trick, *verify an Ed25519 signature made by a browser key cheaply inside a program*, is a native, documented feature on Solana (the Ed25519 program). Ethereum has no Ed25519 precompile (the proposal, [EIP-665](https://eips.ethereum.org/EIPS/eip-665), is marked Stagnant, and the EIP itself notes that verifying Ed25519 in EVM bytecode has a very high gas cost), so the same design there would need expensive custom verification code or a different signature scheme.
 - Separate fee payers are part of every Solana transaction, so gas-free UX for attendees needs no extra infrastructure (no relayer network or account-abstraction stack): one server key and an allowlist.
 - Our users are already on Solana: Phantom on their phone and USDC in it. Solana Pay QRs and Phantom deep links are the payment rails the crypto-native audience already uses.
 - We deliberately make no throughput or finality numbers part of the pitch: TAB's on-chain load is small by design (one deposit, a few batched claims and one refund per attendee). What matters is that each of those steps is cheap and that a stall sees its money arrive in its wallet as soon as the claim confirms.
@@ -408,7 +408,7 @@ Hosting (Vercel), RPC provider, sponsor SOL for fees and rent, and support durin
 | --- | --- | --- | --- | --- | --- |
 | Who holds the attendee's money | Organizer or its provider | Bank / card network | The attendee (physically) | The attendee | **A program vault nobody controls** |
 | Leftover balance | Refund on request, may be late, may have fees or deadlines | n/a | n/a | n/a | **Returned automatically to the wallet** |
-| Works without internet at the stall | Usually yes (closed system) | Usually no | Yes | No (each payment is an on-chain transaction) | **Yes (signed vouchers)** |
+| Works without internet at the stall | Often yes (closed system) | Usually no | Yes | No (each payment is an on-chain transaction) | **Yes (signed vouchers)** |
 | Vendor gets paid | After the event, by the organizer | Days (bank settlement) | Immediately | Immediately | **On reconnect, directly by the program** |
 | Fees | Set by provider/organizer, often opaque | Card processing + terminal | Handling, risk | Network fee per payment; attendee needs SOL | **One public on-chain `fee_bps`; attendee needs 0 SOL** |
 | Transparency | Private ledger | Private | None | Public transfers | **Public ledger + live dashboard + custody invariant** |
@@ -558,9 +558,9 @@ AGENTS.md             task board and rules for humans and AI agents
 
 | Person | GitHub | Role |
 | --- | --- | --- |
-| Esteban Brenes Montoya | [@Psybre](https://github.com/Psybre) | Lead / PM. Solana program, SDK, tests, devnet deploy, security review, sponsor and faucet APIs, integration |
+| Esteban Brenes Montoya | [@Psybre](https://github.com/Psybre) | Lead / PM. Solana program, SDK, tests, devnet deploy and setup script, security review, faucet and sponsor APIs, QR link fixes, integration |
 | Marcell | [@marcell6449](https://github.com/marcell6449) | Frontend: attendee and stall views, QR flows, offline service worker, Vercel deploy |
-| Santino Fuentes | [@santinofuentesAI](https://github.com/santinofuentesAI) | Devnet setup, dashboard, Solana Pay entrance QR, UI redesign, QA, README v1, pitch |
+| Santino | [@santinofuentesAI](https://github.com/santinofuentesAI) | Live dashboard and refunds, Solana Pay transaction request and entrance QR, UI redesign, browser QA, README v1, pitch |
 
 **Process.** Every task, owner and dependency is in [`AGENTS.md`](AGENTS.md); every finished task has a dated entry (branch, commits, what was verified) in [`docs/avances/`](docs/avances/). Each person worked on their own branches and merged into `main`. The team used AI coding assistants as tools; every commit is authored by the human who did the work.
 
