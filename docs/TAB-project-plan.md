@@ -311,7 +311,7 @@ The biggest risk is the ed25519 verification; that's why it gets built first.
 - [x] Confirm the deadline (1:00 AM Sunday Nov 29, Costa Rica). Prize breakdown still unconfirmed.
 - [x] Declare pre-existing code in the README (none).
 - [x] Program deployed to devnet, with the Program ID and an explorer link in the README.
-- [ ] Public repo, with a license (repo is public; no LICENSE file chosen yet).
+- [x] Public repo, with a license (MIT, `LICENSE`).
 - [x] README: problem, solution, architecture, how to run it, list of tests, known risks (bounded double spending) and next step (local network).
 - [ ] All section 7 tests green.
 - [ ] Video under 3 minutes uploaded and linked in the submission.

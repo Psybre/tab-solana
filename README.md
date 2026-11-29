@@ -566,4 +566,4 @@ AGENTS.md             task board and rules for humans and AI agents
 
 **Pre-existing code:** none. All program, SDK, script, test and app code was written during the hackathon (Nov 27–29, 2026) on top of standard open-source dependencies (Anchor, `@solana/web3.js`, `@solana/spl-token`, Solana Wallet Adapter, Next.js, Tailwind CSS, `tweetnacl`, `qr-scanner`, `qrcode.react`).
 
-**License:** no license file has been chosen yet.
+**License:** [MIT](LICENSE). Copyright (c) 2026 Esteban Josué Brenes Montoya and TAB contributors.
