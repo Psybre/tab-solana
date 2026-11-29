@@ -1,3 +1,6 @@
+"use client";
+
+import { usePreferences } from "@/components/preferences-provider";
 import { formatUsdc } from "@/lib/usdc";
 
 interface BalanceSummaryProps {
@@ -13,10 +16,13 @@ export function BalanceSummary({
   paid,
   claimed,
 }: BalanceSummaryProps) {
+  const { prefs, t, updatePrefs } = usePreferences();
+  const hidden = prefs.privacyMode;
+
   const details = [
-    ["Deposited", deposited],
-    ["Paid with QR", paid],
-    ["Claimed by stalls on Solana", claimed],
+    [t.balance.deposited, deposited],
+    [t.balance.paidWithQr, paid],
+    [t.balance.claimedOnSolana, claimed],
   ] as const;
 
   const pct =
@@ -28,20 +34,31 @@ export function BalanceSummary({
     <section className="glass-panel-aurora flex flex-col gap-4 rounded-3xl p-6">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-white/60">
-          Attendee Pass
+          {t.balance.passLabel}
         </span>
-        <span className="rounded-full border border-[#14F195]/30 bg-[#14F195]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#14F195]">
-          Custody-Free
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => updatePrefs({ privacyMode: !hidden })}
+            aria-label={hidden ? t.balance.showAmounts : t.balance.hideAmounts}
+            title={hidden ? t.balance.showAmounts : t.balance.hideAmounts}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-white/75 hover:bg-white/[0.14] hover:text-white"
+          >
+            {hidden ? "👁" : "•••"}
+          </button>
+          <span className="rounded-full border border-[#14F195]/30 bg-[#14F195]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#14F195]">
+            {t.balance.custodyFree}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col items-center gap-1 py-1 text-center">
-        <h2 className="text-xs text-white/60">Available Balance</h2>
+        <h2 className="text-xs text-white/60">{t.balance.availableBalance}</h2>
         <p
           data-testid="available-balance"
           className="font-mono text-4xl font-bold tracking-tight text-white tabular-nums"
         >
-          {formatUsdc(available)}{" "}
+          {hidden ? "••••" : formatUsdc(available)}{" "}
           <span className="text-base font-medium text-white/55">USDC</span>
         </p>
       </div>
@@ -66,7 +83,7 @@ export function BalanceSummary({
           <div key={term} className="flex justify-between gap-4">
             <dt className="text-white/55">{term}</dt>
             <dd className="font-mono font-medium text-white/90 tabular-nums">
-              {formatUsdc(amount)} USDC
+              {hidden ? "••••" : formatUsdc(amount)} USDC
             </dd>
           </div>
         ))}

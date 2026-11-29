@@ -5,6 +5,7 @@ import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/notice";
+import { useT } from "@/components/preferences-provider";
 import { EVENT_ADDRESS, PROGRAM_ID } from "@/lib/config";
 import { formatDateTime } from "@/lib/format-date";
 import { hasSettled } from "@/lib/program/accounts";
@@ -148,6 +149,7 @@ function StallCard({
 export function DashboardView() {
   const { connection } = useConnection();
   const isOffline = useIsOffline();
+  const t = useT();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -336,7 +338,7 @@ export function DashboardView() {
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              TAB <span className="font-normal text-white/70">Event Ledger</span>
+              {t.dashboard.title}
             </h1>
             {data && (
               <span
@@ -370,7 +372,7 @@ export function DashboardView() {
                 <span>Settled {formatDateTime(data.event.settleTs)}</span>
               ) : (
                 <span className="font-mono tabular-nums text-[#14F195]">
-                  Refunds unlock in {formatCountdown(secondsUntilRefund)}
+                  {t.dashboard.refundsUnlockIn} {formatCountdown(secondsUntilRefund)}
                 </span>
               )}
               <span aria-hidden="true">·</span>
@@ -399,7 +401,7 @@ export function DashboardView() {
             href="/dashboard/entrance-qr"
             className="min-h-9 inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-[#9945FF]/60 hover:bg-white/[0.09]"
           >
-            Entrance QR
+            {t.dashboard.entranceQr}
           </Link>
           <button
             type="button"
@@ -407,7 +409,7 @@ export function DashboardView() {
             disabled={isOffline || loading || refreshing}
             className="min-h-9 cursor-pointer rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-[#14F195]/55 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {refreshing ? "Refreshing…" : "Refresh"}
+            {refreshing ? t.dashboard.refreshing : t.dashboard.refresh}
           </button>
         </div>
       </header>

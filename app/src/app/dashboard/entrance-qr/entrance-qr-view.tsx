@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useT } from "@/components/preferences-provider";
 import { EVENT_ADDRESS } from "@/lib/config";
 import { parseUsdc } from "@/lib/usdc";
 import {
@@ -31,6 +32,7 @@ function isValidEntranceAmount(raw: string): boolean {
 }
 
 export function EntranceQrView() {
+  const t = useT();
   const [amount, setAmount] = useState<string>(DEFAULT_ENTRANCE_AMOUNT);
   const [customDraft, setCustomDraft] = useState<string>(DEFAULT_ENTRANCE_AMOUNT);
   const origin = useSyncExternalStore(
@@ -67,11 +69,10 @@ export function EntranceQrView() {
       <header className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Entrance QR
+            {t.entranceQr.title}
           </h1>
           <p className="text-sm text-white/60">
-            Print this poster for the festival entrance. Any phone camera opens
-            TAB in Phantom with a {amount} USDC deposit ready.
+            {t.entranceQr.subtitle} ({amount} USDC)
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -79,14 +80,14 @@ export function EntranceQrView() {
             href="/dashboard"
             className="min-h-9 inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/[0.09]"
           >
-            ← Dashboard
+            ← {t.entranceQr.backToDashboard}
           </Link>
           <button
             type="button"
             onClick={() => window.print()}
             className="solana-cta min-h-9 cursor-pointer rounded-full border border-white/15 px-4 text-xs font-semibold transition-all"
           >
-            Print QR
+            {t.entranceQr.printPoster}
           </button>
         </div>
       </header>

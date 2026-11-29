@@ -3,6 +3,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import { Suspense } from "react";
 import { useRuntimeFlags } from "@/lib/use-runtime-flags";
+import { usePreferences } from "./preferences-provider";
 
 /** With `?debug=1` the payload is also shown as text, to copy without a camera. */
 function DebugPayloadText({ value }: { value: string }) {
@@ -24,16 +25,25 @@ interface PayloadQrProps {
 }
 
 export function PayloadQr({ value, label }: PayloadQrProps) {
+  const { prefs } = usePreferences();
+  const boosted = prefs.qrSunlightBoost;
+
   return (
     <div className="flex flex-col gap-2.5">
       {/* Always black on white, so it scans in dark mode too. */}
-      <div className="rounded-2xl border border-white/15 bg-white p-4 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+      <div
+        className={`rounded-2xl bg-white shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-all ${
+          boosted
+            ? "border-4 border-[#14F195] p-6 ring-4 ring-white/80"
+            : "border border-white/15 p-4"
+        }`}
+      >
         <QRCodeSVG
           value={value}
           title={label}
           size={320}
-          level="M"
-          marginSize={2}
+          level={boosted ? "H" : "M"}
+          marginSize={boosted ? 4 : 2}
           className="h-auto w-full"
         />
       </div>
