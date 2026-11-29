@@ -2,7 +2,7 @@
 
 Answers we need ready for judges. Every claim about another project links to its source. Claims about TAB point to code on `main`.
 
-Last checked: 2026-11-27 (Costa Rica). Source repo read at commit `3ffa4d6` of `solana-foundation/payment-channels`.
+Last checked: 2026-11-28 (Costa Rica), T28 fact-check. Payment-channels repo read at commit `3ffa4d6` of `solana-foundation/payment-channels`. Rule: every claim about Solana or another project has a link; anything we could not source was removed or rephrased qualitatively. We do not quote throughput (TPS) or finality numbers.
 
 ---
 
@@ -32,7 +32,7 @@ Last checked: 2026-11-27 (Costa Rica). Source repo read at commit `3ffa4d6` of `
 | Over-spend across payees | Not possible: one payee, capped at deposit | Possible offline across stalls; on-chain the stall gets `min(new, remaining)` and a `Shortfall` event reports the rest |
 | Who settles | Permissionless crank (`settle`) | The stall wallet (`claim_vouchers`, signer) |
 | Fee | Optional merchant-side splits committed at open, paid by `distribute` | One event-wide `fee_bps` (≤ 10%), split in the same `claim_vouchers` transaction |
-| Many payers in one tx | Not today (ADR-004 proposed) | Yes: one `claim_vouchers` settles vouchers from several attendees' tabs at once (2 per tx today, T07 targets 4) |
+| Many payers in one tx | Not today (ADR-004 proposed) | Yes: one `claim_vouchers` settles vouchers from up to 4 attendees' tabs at once (v0 transaction + Address Lookup Table, 1,194 bytes; falls back to 2 per legacy transaction) (`app/src/lib/stall/claim.ts`, T07 in `docs/avances/2026-11-27.md`) |
 | Refund | Payer can `request_close`, wait one grace period, then `withdraw_payer` / `distribute` | Anyone calls `refund` after `settle_ts`; money only goes to the tab owner's token account |
 | Rent | Fully reclaimed (`reclaim`) | Not reclaimed yet (Tab and StallClaim stay open; see T06 findings) |
 | Maturity | Mainnet, audited | Hackathon devnet program, not audited |
@@ -57,10 +57,18 @@ No. The vault's authority is the Event PDA, and the program has exactly two outg
 
 ## 5. "Why Solana?"
 
-- Native Ed25519 precompile: the program checks voucher signatures from a browser key without custom crypto (`programs/tab/src/ed25519.rs`). Docs: https://solana.com/docs/core/programs/precompiles
-- PDAs let the program, not a person, own the vault.
-- Native fee payer: a sponsor pays SOL fees so attendees only need test USDC (`open_tab` has a separate `payer`).
-- Cheap batch claims: several vouchers settle in one transaction.
+- **Native Ed25519 precompile:** the program checks voucher signatures made by a browser key, several in one Ed25519 instruction, by reading that instruction through the instructions sysvar. No custom on-chain crypto (`programs/tab/src/ed25519.rs`). Docs: https://solana.com/docs/core/programs/precompiles
+- **PDAs:** the vault is owned by the Event PDA, which has no private key; only the program can sign for it. Docs: https://solana.com/docs/core/pda
+- **Separate fee payer:** a sponsor pays SOL fees and Tab rent, so attendees only need USDC (`open_tab` has a separate `payer`; allowlist in `app/src/app/api/sponsor/validate.ts`). Docs: https://solana.com/docs/core/fees ("The transaction's fee payer pays, and that can be your app rather than your customer.")
+- **Cheap batch claims:** the base fee is 5,000 lamports per signature (https://solana.com/docs/core/fees), and a batch of up to 4 vouchers is one transaction signed only by the stall. Legacy transactions are limited to 1,232 bytes (https://solana.com/docs/core/transactions), so the batch of 4 uses a v0 transaction with an Address Lookup Table (https://solana.com/developers/guides/advanced/lookup-tables): 1,194 bytes, measured in T07.
+- **Native USDC:** Circle issues USDC natively on Solana (https://www.circle.com/multi-chain-usdc/solana). On devnet we use our own test mint (no freeze authority).
+- **Solana Pay and Phantom links:** `/api/solana-pay` follows the transaction request spec (https://solana.com/developers/docs/tools/solana-pay/specification/version1-1); QRs are Phantom browse links that any camera opens (https://docs.phantom.com/phantom-deeplinks/other-methods/browse).
+
+**What to say about other chains:** "Ethereum has no Ed25519 precompile; the proposal (EIP-665, https://eips.ethereum.org/EIPS/eip-665) is Stagnant." **What not to say:** no TPS, finality or "fractions of a cent" numbers unless we show a source; no "hundreds of vouchers per transaction" (it is up to 4).
+
+## 6. "How does TAB make money?"
+
+On-chain today: every claim pays the event's `fee_bps` (5% in the demo event, at most 10%) to the organizer, in the same transaction. TAB's own revenue is a plan, not code: a SaaS fee per event or a platform share of that fee (a second fee recipient is on the roadmap). TAB never keeps unspent balances. See README section 11.
 
 ## Sources
 
@@ -68,4 +76,12 @@ No. The vault's authority is the Event PDA, and the program has exactly two outg
 - https://solana.com/news/payment-channels-1-million-payments-per-second
 - https://solana-foundation.github.io/payment-channels/
 - https://solana.com/docs/core/programs/precompiles
+- https://solana.com/docs/core/pda
+- https://solana.com/docs/core/fees
+- https://solana.com/docs/core/transactions
+- https://solana.com/developers/guides/advanced/lookup-tables
+- https://solana.com/developers/docs/tools/solana-pay/specification/version1-1
+- https://docs.phantom.com/phantom-deeplinks/other-methods/browse
+- https://www.circle.com/multi-chain-usdc/solana
+- https://eips.ethereum.org/EIPS/eip-665
 - TAB code on `main`: `programs/tab/src/`
