@@ -12,6 +12,11 @@ import { hasSettled } from "@/lib/program/accounts";
 import { formatUsdc } from "@/lib/usdc";
 import { useIsOffline } from "@/lib/use-is-offline";
 import styles from "./dashboard.module.css";
+import {
+  buildLedgerCsv,
+  buildLedgerJson,
+  downloadTextFile,
+} from "./export-ledger";
 import { fetchDashboardData } from "./fetch-dashboard";
 import { formatCountdown, triggerSponsoredRefund } from "./refund";
 import type { DashboardData, StallSummary, TabSummary } from "./types";
@@ -391,11 +396,47 @@ export function DashboardView() {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {data && (
             <span className="hidden font-mono text-[11px] tabular-nums text-white/45 sm:inline">
               Updated {formatUpdatedTime(data.fetchedAt)}
             </span>
+          )}
+          {data && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  const stamp = new Date(data.fetchedAt)
+                    .toISOString()
+                    .slice(0, 10);
+                  downloadTextFile(
+                    `tab-ledger-${stamp}.csv`,
+                    buildLedgerCsv(data),
+                    "text/csv;charset=utf-8",
+                  );
+                }}
+                className="min-h-9 cursor-pointer rounded-full border border-white/15 bg-white/[0.05] px-3.5 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-[#03E1FF]/60 hover:bg-white/[0.09]"
+              >
+                {t.dashboard.exportCsv}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const stamp = new Date(data.fetchedAt)
+                    .toISOString()
+                    .slice(0, 10);
+                  downloadTextFile(
+                    `tab-ledger-${stamp}.json`,
+                    buildLedgerJson(data),
+                    "application/json;charset=utf-8",
+                  );
+                }}
+                className="min-h-9 cursor-pointer rounded-full border border-white/15 bg-white/[0.05] px-3 font-mono text-xs font-medium text-white/80 backdrop-blur-md transition-all hover:border-[#03E1FF]/60 hover:bg-white/[0.09]"
+              >
+                {t.dashboard.exportJson}
+              </button>
+            </>
           )}
           <Link
             href="/dashboard/entrance-qr"

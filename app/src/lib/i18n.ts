@@ -41,6 +41,8 @@ export interface Dictionary {
     title: string;
     subtitle: string;
     entranceQr: string;
+    exportCsv: string;
+    exportJson: string;
     refresh: string;
     refreshing: string;
     inVault: string;
@@ -148,6 +150,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       title: "TAB Event Ledger",
       subtitle: "Real-time custody-free accounting directly from Solana.",
       entranceQr: "Entrance QR",
+      exportCsv: "Export CSV",
+      exportJson: "JSON",
       refresh: "Refresh",
       refreshing: "Refreshing…",
       inVault: "In Vault",
@@ -254,6 +258,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       title: "Libro Contable TAB",
       subtitle: "Contabilidad sin custodia en tiempo real directamente desde Solana.",
       entranceQr: "QR de Entrada",
+      exportCsv: "Exportar CSV",
+      exportJson: "JSON",
       refresh: "Actualizar",
       refreshing: "Actualizando…",
       inVault: "En Bóveda",
@@ -360,6 +366,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       title: "Grand Livre TAB",
       subtitle: "Comptabilité sans garde en temps réel directement depuis Solana.",
       entranceQr: "QR d'Entrée",
+      exportCsv: "Exporter CSV",
+      exportJson: "JSON",
       refresh: "Actualiser",
       refreshing: "Actualisation…",
       inVault: "Dans le Coffre",
