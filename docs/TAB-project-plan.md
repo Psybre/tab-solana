@@ -1,6 +1,8 @@
 # TAB — Project plan (Dev3pack 2026)
 
-Nov 27, 2026 · @Psybre
+Nov 27, 2026 · @Psybre · last updated Nov 28, 2026 (final state)
+
+> **Final status (Nov 28, 2026, Costa Rica):** the submission deadline is **Sunday Nov 29 at 1:00 AM Costa Rica time, which in practice is Saturday night**. All P0 and P1 items are built, merged to `main` and deployed (program on devnet, app on https://tab-solana.vercel.app). P2 is deferred: the local-network relay (T09) is the first item of the roadmap, not part of the submission. What remains is closing work: two-phone rehearsal (H1), video and slides (T31, H2), final test run (T32) and submission (H3). The day-by-day tables below are the original plan and are kept for reference; `AGENTS.md` and the README reflect the final state.
 
 ## Context and goal
 
@@ -31,7 +33,7 @@ Positioning line: **"TAB: custody-free payments for events. We start with festiv
 - Hackathon requirements: a Rust program deployed to devnet, a public repo, a video under 3 minutes and a live demo. Judges first pick a top 100, then the podium.
 - "Best App Overall on Solana" prize: the official site says $10,000+; the breakdown is still to be confirmed.
 - To win, the judges must see four things: it is understood in 10 seconds, the airplane-mode demo works live, the program has serious tests, and it is clear why Solana.
-- Our internal bar for success: on Sunday, the end-to-end demo runs three times in a row without failing.
+- Our internal bar for success: before submission, the end-to-end demo runs three times in a row without failing.
 
 ## Scope
 
@@ -165,7 +167,7 @@ We build from the inside out: first what cannot fail (the money and the signatur
 8. **End-to-end rehearsal** on two phones, with airplane mode.
 9. **P1**, in this order: sponsored fees, dashboard, stall service worker, Solana Pay QR, voucher batching.
 10. **P2** only if Saturday's checkpoint is green. The local network goes first, because it adds the most to the demo.
-11. **Feature freeze on Sunday at 12:00.** After that, only bug fixes.
+11. **Feature freeze before recording the video** (originally Sunday 12:00; moved to Saturday afternoon when the deadline was confirmed). After that, only bug fixes.
 
 ## Team
 
@@ -185,7 +187,7 @@ Git workflow: no GitHub issues and no pull requests (no reviews, approvals or me
 
 ## Day-by-day plan
 
-Times are Costa Rica time. There are three checkpoints; if one is missed, cut scope before moving on. The submission deadline still has to be confirmed with the organizers: the plan assumes Sunday afternoon.
+Times are Costa Rica time. There are three checkpoints; if one is missed, cut scope before moving on. The plan originally assumed a Sunday-afternoon deadline; the confirmed deadline is **1:00 AM Sunday Nov 29 (Saturday night)**, so the Sunday block below was compressed into Saturday evening.
 
 ### Friday 27: the program
 
@@ -207,7 +209,7 @@ Times are Costa Rica time. There are three checkpoints; if one is missed, cut sc
 
 **Checkpoint Saturday 18:00:** the end-to-end demo runs once without errors on two real phones, with airplane mode. Without this, no P2.
 
-### Sunday 29: submission
+### Sunday 29: submission (moved to Saturday night)
 
 | Time | Whole team |
 | --- | --- |
@@ -221,6 +223,8 @@ Times are Costa Rica time. There are three checkpoints; if one is missed, cut sc
 ## Required tests
 
 They are the proof that the program is safe, and the judges will look at them. Each one gets a clear name in the code and is listed in the README.
+
+Status: implemented in `tests/tab.ts` (13 integration tests passing on a local validator, T04) plus the T07 `create_event` limit scenarios; the README section "Tests" maps them one by one. The boxes below are the original checklist.
 
 **Happy path**
 
@@ -276,8 +280,8 @@ The wow moment is the stall's phone taking payments in airplane mode, then every
 1. Problem (the festival story).
 2. Solution in one sentence.
 3. Demo.
-4. **Why Solana:** the attendee signs with their own ed25519 key without holding gas, and the stall claims hundreds of vouchers for fractions of a cent, all natively, with no extra layers (native fee payer, native Ed25519 verification, PDAs).
-5. **Honest risk:** offline double spending is bounded by each stall's cap; the maximum possible loss is a known number. The local network is the next step, if it didn't make the MVP.
+4. **Why Solana:** the attendee signs with their own Ed25519 key without holding gas, and the stall claims up to 4 attendees' vouchers in one transaction signed only by itself (base fee 5,000 lamports per signature, https://solana.com/docs/core/fees), all with native features and no extra layers (separate fee payer, Ed25519 precompile, PDAs, Address Lookup Tables). Sources for every claim are in `docs/pitch-faq.md`.
+5. **Honest risk:** offline double spending is bounded by each stall's cap; the maximum possible loss is a known number. The local-network relay (T09) is the next step; it was deferred and is not in the submission.
 6. Vision: temporary economies (stadiums, fairs, cruises).
 7. Team.
 
@@ -304,14 +308,14 @@ The biggest risk is the ed25519 verification; that's why it gets built first.
 
 ## Submission checklist
 
-- [ ] Confirm the deadline and the prize breakdown with the organizers.
-- [ ] Confirm the rules on pre-existing code and declare it in the README if there is any.
-- [ ] Program deployed to devnet, with the Program ID and an explorer link in the README.
-- [ ] Public repo, with a license.
-- [ ] README: problem, solution, architecture, how to run it, list of tests, known risks (bounded double spending) and next step (local network).
+- [x] Confirm the deadline (1:00 AM Sunday Nov 29, Costa Rica). Prize breakdown still unconfirmed.
+- [x] Declare pre-existing code in the README (none).
+- [x] Program deployed to devnet, with the Program ID and an explorer link in the README.
+- [ ] Public repo, with a license (repo is public; no LICENSE file chosen yet).
+- [x] README: problem, solution, architecture, how to run it, list of tests, known risks (bounded double spending) and next step (local network).
 - [ ] All section 7 tests green.
 - [ ] Video under 3 minutes uploaded and linked in the submission.
-- [ ] App deployed on Vercel with HTTPS.
+- [x] App deployed on Vercel with HTTPS (https://tab-solana.vercel.app).
 - [ ] Demo wallets funded with test tokens before the presentation.
 - [ ] Live demo rehearsed three times in a row without failing.
 - [ ] Backup video of the demo in case the connection fails.

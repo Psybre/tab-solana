@@ -27,7 +27,7 @@ not sign vouchers. A signature is 64 bytes and verification uses the
 
 There is no nonce. For each `(tab, stall)` pair, the cumulative amount only
 increases. A stall retains only the latest valid voucher for each tab. On-chain
-settlement pays the difference between the new cumulative amount and the
+settlement (`claim_vouchers`) pays the difference between the new cumulative amount and the
 amount already recorded in the corresponding StallClaim account.
 
 ## QR payloads
@@ -45,6 +45,20 @@ Order (stall to attendee):
 ```
 
 Amounts are decimal strings so JavaScript never loses `u64` precision.
+
+The order JSON is the contract. To let any phone camera open it, the stall's QR
+wraps the same JSON in a Phantom browse universal link:
+`https://phantom.com/ul/browse/<urlencoded <origin>/attendee?order=<urlencoded JSON>>?ref=<urlencoded origin>`.
+The attendee app accepts that link, the plain `/attendee?order=` URL, or the
+bare JSON. The voucher QR is always the bare JSON above.
+
+## Worked example
+
+An attendee has paid Tacos Lupita 8 USDC, then 4 USDC more. The second voucher
+signs `cumulative_amount = 12000000` (12 USDC in base units), not 4. If the
+stall has already claimed 8 USDC for this tab, `claim_vouchers` pays only the
+new 4 USDC (minus the event fee). A stall that presents the 8 USDC voucher
+again, or any lower amount, is rejected.
 
 ## Compatibility vectors
 
