@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { FlagLink } from "./flag-link";
+import { useT } from "./preferences-provider";
 import { VIEW_LIST } from "./views";
 
 function ViewIcon({ href, active }: { href: string; active: boolean }) {
@@ -58,10 +59,18 @@ function ViewIcon({ href, active }: { href: string; active: boolean }) {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
+
+  const labelFor = (href: string, fallback: string) => {
+    if (href === "/attendee") return t.nav.attendee;
+    if (href === "/stall") return t.nav.stall;
+    if (href === "/dashboard") return t.nav.dashboard;
+    return fallback;
+  };
 
   return (
     <nav
-      aria-label="Views"
+      aria-label={t.nav.ariaViews}
       className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 pointer-events-none"
     >
       <ul className="glass-panel pointer-events-auto mx-auto grid max-w-md grid-cols-3 rounded-2xl p-1.5">
@@ -79,7 +88,7 @@ export function BottomNav() {
                 }`}
               >
                 <ViewIcon href={href} active={active} />
-                <span>{title}</span>
+                <span>{labelFor(href, title)}</span>
               </FlagLink>
             </li>
           );

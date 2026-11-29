@@ -1,6 +1,7 @@
 import { ConnectWalletButton } from "./connect-wallet-button";
 import { FlagLink } from "./flag-link";
 import { OfflineBadge } from "./offline-badge";
+import { SettingsSheet } from "./settings-sheet";
 
 export function AppHeader() {
   return (
@@ -45,7 +46,10 @@ export function AppHeader() {
             Devnet
           </span>
         </FlagLink>
-        <ConnectWalletButton />
+        <div className="flex items-center gap-2">
+          <SettingsSheet />
+          <ConnectWalletButton />
+        </div>
       </div>
       <OfflineBadge />
     </header>
