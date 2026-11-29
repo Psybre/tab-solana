@@ -1,6 +1,7 @@
 "use client";
 
 import { useConnection } from "@solana/wallet-adapter-react";
+import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/notice";
@@ -11,7 +12,8 @@ import { formatUsdc } from "@/lib/usdc";
 import { useIsOffline } from "@/lib/use-is-offline";
 import styles from "./dashboard.module.css";
 import { fetchDashboardData } from "./fetch-dashboard";
-import type { DashboardData, StallSummary } from "./types";
+import { formatCountdown, triggerSponsoredRefund } from "./refund";
+import type { DashboardData, StallSummary, TabSummary } from "./types";
 
 const EXPLORER_CLUSTER = process.env.NEXT_PUBLIC_CLUSTER || "devnet";
 
@@ -150,8 +152,22 @@ export function DashboardView() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [settledVersion, setSettledVersion] = useState(-1);
+  const [nowSeconds, setNowSeconds] = useState<number | null>(null);
+  const [refundingTab, setRefundingTab] = useState<string | null>(null);
+  const [refundingAll, setRefundingAll] = useState(false);
+  const [refundNotice, setRefundNotice] = useState<{
+    tone: "info" | "error";
+    text: string;
+    signature?: string;
+  } | null>(null);
 
   const eventAddress = EVENT_ADDRESS;
+
+  useEffect(() => {
+    const tick = () => setNowSeconds(Math.floor(Date.now() / 1000));
+    const timer = setInterval(tick, 1_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!eventAddress || isOffline) {
@@ -186,6 +202,89 @@ export function DashboardView() {
     setVersion((current) => current + 1);
   }, []);
 
+  const handleRefundOne = useCallback(
+    async (tab: TabSummary) => {
+      if (!data || isOffline || refundingTab || refundingAll) {
+        return;
+      }
+      setRefundingTab(tab.address);
+      setRefundNotice(null);
+      try {
+        const signature = await triggerSponsoredRefund(connection, PROGRAM_ID, {
+          event: new PublicKey(data.event.address),
+          mint: new PublicKey(data.event.mint),
+          vault: new PublicKey(data.event.vault),
+          tab: new PublicKey(tab.address),
+          owner: new PublicKey(tab.owner),
+        });
+        setRefundNotice({
+          tone: "info",
+          text: `Refunded ${formatUsdc(tab.remaining)} USDC to ${shortAddress(tab.owner)} (0 SOL gas).`,
+          signature,
+        });
+        setVersion((current) => current + 1);
+      } catch (err) {
+        setRefundNotice({
+          tone: "error",
+          text: err instanceof Error ? err.message : "Refund failed.",
+        });
+      } finally {
+        setRefundingTab(null);
+      }
+    },
+    [connection, data, isOffline, refundingAll, refundingTab],
+  );
+
+  const handleRefundAll = useCallback(async () => {
+    if (!data || isOffline || refundingTab || refundingAll) {
+      return;
+    }
+    const targets = data.tabs.filter((tab) => !tab.refunded);
+    if (targets.length === 0) {
+      return;
+    }
+    setRefundingAll(true);
+    setRefundNotice(null);
+    let succeeded = 0;
+    let lastSig: string | undefined;
+    try {
+      for (const tab of targets) {
+        setRefundingTab(tab.address);
+        lastSig = await triggerSponsoredRefund(connection, PROGRAM_ID, {
+          event: new PublicKey(data.event.address),
+          mint: new PublicKey(data.event.mint),
+          vault: new PublicKey(data.event.vault),
+          tab: new PublicKey(tab.address),
+          owner: new PublicKey(tab.owner),
+        });
+        succeeded += 1;
+      }
+      setRefundNotice({
+        tone: "info",
+        text: `Refunded ${succeeded} ${succeeded === 1 ? "tab" : "tabs"} back to attendee wallets (0 SOL gas).`,
+        signature: lastSig,
+      });
+      setVersion((current) => current + 1);
+    } catch (err) {
+      setRefundNotice({
+        tone: "error",
+        text:
+          succeeded > 0
+            ? `Refunded ${succeeded}/${targets.length} tabs before error: ${err instanceof Error ? err.message : "Refund failed."}`
+            : err instanceof Error
+              ? err.message
+              : "Refund failed.",
+        signature: lastSig,
+      });
+      if (succeeded > 0) {
+        setVersion((current) => current + 1);
+      }
+    } finally {
+      setRefundingTab(null);
+      setRefundingAll(false);
+    }
+  }, [connection, data, isOffline, refundingAll, refundingTab]);
+
   if (!eventAddress) {
     return (
       <Notice tone="warning">
@@ -200,7 +299,12 @@ export function DashboardView() {
   const loading = isFetching && data === null;
   const refreshing = isFetching && data !== null;
 
-  const settled = data ? hasSettled(data.event.settleTs) : false;
+  const currentSeconds =
+    nowSeconds ?? (data ? Math.floor(data.fetchedAt / 1000) : 0);
+  const settled = data ? hasSettled(data.event.settleTs, currentSeconds) : false;
+  const secondsUntilRefund = data
+    ? Math.max(0, data.event.settleTs - currentSeconds)
+    : 0;
   const maxStallGross = data
     ? data.stalls.reduce(
         (max, stall) => (stall.grossClaimed > max ? stall.grossClaimed : max),
@@ -259,13 +363,16 @@ export function DashboardView() {
           {data ? (
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/55">
               <span className="font-medium text-white/85">
-                {settled ? "Refunds open" : "Claims open"}
+                {settled ? "Refunds open (0 SOL)" : "Claims open"}
               </span>
               <span aria-hidden="true">·</span>
-              <span>
-                {settled ? "Settled" : "Refunds"}{" "}
-                {formatDateTime(data.event.settleTs)}
-              </span>
+              {settled ? (
+                <span>Settled {formatDateTime(data.event.settleTs)}</span>
+              ) : (
+                <span className="font-mono tabular-nums text-[#14F195]">
+                  Refunds unlock in {formatCountdown(secondsUntilRefund)}
+                </span>
+              )}
               <span aria-hidden="true">·</span>
               <a
                 href={explorerAddressUrl(data.event.address)}
@@ -573,17 +680,47 @@ export function DashboardView() {
               aria-labelledby="tabs-heading"
               className="flex flex-col gap-3 lg:col-span-7"
             >
-              <div className="flex items-baseline justify-between">
-                <h2
-                  id="tabs-heading"
-                  className="text-sm font-semibold tracking-wide text-white"
-                >
-                  Attendee Tabs
-                </h2>
-                <span className="font-mono text-xs tabular-nums text-white/45">
-                  {data.tabs.length} {data.tabs.length === 1 ? "tab" : "tabs"}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2.5">
+                  <h2
+                    id="tabs-heading"
+                    className="text-sm font-semibold tracking-wide text-white"
+                  >
+                    Attendee Tabs
+                  </h2>
+                  <span className="font-mono text-xs tabular-nums text-white/45">
+                    {data.tabs.length} {data.tabs.length === 1 ? "tab" : "tabs"}
+                  </span>
+                </div>
+                {settled && openTabsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleRefundAll()}
+                    disabled={isOffline || refundingAll || refundingTab !== null}
+                    className="solana-cta min-h-8 cursor-pointer rounded-full border border-white/15 px-3.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {refundingAll
+                      ? "Refunding all…"
+                      : `Refund all (${openTabsCount}) · 0 SOL`}
+                  </button>
+                )}
               </div>
+
+              {refundNotice && (
+                <Notice tone={refundNotice.tone}>
+                  {refundNotice.text}{" "}
+                  {refundNotice.signature && (
+                    <a
+                      href={explorerTxUrl(refundNotice.signature)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono underline underline-offset-2 hover:text-[#14F195]"
+                    >
+                      View tx ↗
+                    </a>
+                  )}
+                </Notice>
+              )}
 
               {data.tabs.length === 0 ? (
                 <p className="glass-panel rounded-2xl p-4 text-sm text-white/55">
@@ -645,6 +782,21 @@ export function DashboardView() {
                               <span className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/60">
                                 Refunded
                               </span>
+                            ) : settled ? (
+                              <button
+                                type="button"
+                                onClick={() => void handleRefundOne(tab)}
+                                disabled={
+                                  isOffline ||
+                                  refundingAll ||
+                                  refundingTab !== null
+                                }
+                                className="cursor-pointer rounded-full border border-[#14F195]/40 bg-[#14F195]/15 px-3 py-0.5 text-[11px] font-semibold text-[#14F195] transition-colors hover:bg-[#14F195]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                {refundingTab === tab.address
+                                  ? "Refunding…"
+                                  : "Refund"}
+                              </button>
                             ) : (
                               <span className="inline-flex rounded-full border border-[#14F195]/30 bg-[#14F195]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#14F195]">
                                 Open
