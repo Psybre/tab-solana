@@ -1,5 +1,6 @@
 "use client";
 
+import { findTabPda } from "@tab/sdk";
 import { useState } from "react";
 import {
   resolveOrderStall,
@@ -17,6 +18,12 @@ import {
   totalSigned,
   voucherFor,
 } from "@/lib/attendee/payments";
+import {
+  checkSpendGuard,
+  loadSpendGuard,
+  saveSpendGuard,
+  type SpendGuardConfig,
+} from "@/lib/attendee/spend-guard";
 import { formatDateTime } from "@/lib/format-date";
 import type { AccountReader } from "@/lib/program/account-reader";
 import type { EventAccount, TabAccount } from "@/lib/program/accounts";
@@ -26,6 +33,8 @@ import { Button } from "../button";
 import { Notice } from "../notice";
 import { BalanceSummary } from "./balance-summary";
 import { PayPanel, type ShownVoucher } from "./pay-panel";
+import { ReceiptCard } from "./receipt-card";
+import { SpendGuardPanel } from "./spend-guard-panel";
 
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
@@ -51,8 +60,28 @@ export function TabView({
   onRefresh,
 }: TabViewProps) {
   const [ledger, setLedger] = useState(() => loadLedger(reader.store, scope));
+  const [tabPda] = findTabPda(scope.program, scope.event, scope.owner);
+  const tabKey = tabPda.toBase58();
+  const [spendGuard, setSpendGuard] = useState<SpendGuardConfig>(() =>
+    loadSpendGuard(tabKey),
+  );
   const available = availableBalance(tab, ledger);
   const refundDate = formatDateTime(event.settleTs);
+
+  function updateSpendGuard(next: SpendGuardConfig) {
+    setSpendGuard(next);
+    saveSpendGuard(tabKey, next);
+  }
+
+  function evaluateGuard({ order }: ResolvedOrder) {
+    const previous = ledger.get(order.stall.toBase58());
+    return checkSpendGuard(spendGuard, {
+      amount: order.amount,
+      available,
+      stallCumulativeBefore: previous?.cumulativeAmount ?? 0n,
+      stallName: order.stallName,
+    });
+  }
 
   async function checkOrder(payload: string): Promise<ResolvedOrder> {
     const order = parseOrder(payload);
@@ -110,8 +139,24 @@ export function TabView({
           onOrder={checkOrder}
           onConfirm={pay}
           onShowAgain={showAgain}
+          checkGuard={evaluateGuard}
         />
       )}
+
+      {!tab.refunded && !isClosed && canSign && (
+        <SpendGuardPanel config={spendGuard} onChange={updateSpendGuard} />
+      )}
+
+      <ReceiptCard
+        tabAddress={tabKey}
+        ownerAddress={tab.owner.toBase58()}
+        deposited={tab.deposited}
+        paid={totalSigned(ledger)}
+        claimed={tab.claimedTotal}
+        available={available}
+        refunded={tab.refunded}
+        payments={[...ledger.values()]}
+      />
 
       <Button variant="secondary" onClick={onRefresh}>
         Refresh from Solana
