@@ -18,6 +18,13 @@ export interface Dictionary {
   offline: {
     banner: string;
   };
+  scanner: {
+    scanFromPhoto: string;
+    readingPhoto: string;
+    cameraUnavailable: string;
+    photoNoCode: string;
+    cancel: string;
+  };
   balance: {
     passLabel: string;
     custodyFree: string;
@@ -127,6 +134,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     offline: {
       banner: "Offline mode — verifying vouchers locally",
     },
+    scanner: {
+      scanFromPhoto: "Take a photo of the QR",
+      readingPhoto: "Reading the photo…",
+      cameraUnavailable:
+        "The live camera is not available in this browser (for example inside Phantom). Take a photo of the QR instead — it works the same.",
+      photoNoCode:
+        "No QR code found in the photo. Try again closer, with the code filling most of the frame and in focus.",
+      cancel: "Cancel",
+    },
     balance: {
       passLabel: "Attendee Pass",
       custodyFree: "Custody-Free",
@@ -235,6 +251,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     offline: {
       banner: "Modo sin conexión — verificando vouchers localmente",
     },
+    scanner: {
+      scanFromPhoto: "Tomar foto del QR",
+      readingPhoto: "Leyendo la foto…",
+      cameraUnavailable:
+        "La cámara en vivo no está disponible en este navegador (por ejemplo dentro de Phantom). Tomá una foto del QR: funciona igual.",
+      photoNoCode:
+        "No se encontró un código QR en la foto. Probá de nuevo más cerca, con el código ocupando casi todo el cuadro y bien enfocado.",
+      cancel: "Cancelar",
+    },
     balance: {
       passLabel: "Pase de Asistente",
       custodyFree: "Sin Custodia",
@@ -342,6 +367,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     offline: {
       banner: "Mode hors ligne — vérification locale des bons",
+    },
+    scanner: {
+      scanFromPhoto: "Prendre une photo du QR",
+      readingPhoto: "Lecture de la photo…",
+      cameraUnavailable:
+        "La caméra en direct n'est pas disponible dans ce navigateur (par exemple dans Phantom). Prenez plutôt une photo du QR : cela fonctionne de la même façon.",
+      photoNoCode:
+        "Aucun code QR trouvé sur la photo. Réessayez de plus près, avec le code bien net et occupant presque tout le cadre.",
+      cancel: "Annuler",
     },
     balance: {
       passLabel: "Pass Participant",
