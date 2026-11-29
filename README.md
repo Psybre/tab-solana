@@ -1,3 +1,5 @@
+![TAB — Offline, custody-free festival payments on Solana](docs/assets/tab-hero-banner.png)
+
 # TAB: Custody-Free Prepaid Payments for Events
 
 > **Nobody holds anyone else's money.** Attendees deposit USDC once into a Solana program vault that no person controls, pay festival stalls with signed QR vouchers that the stall verifies **with no internet**, stalls settle on-chain in batches with the festival fee split in the same transaction, and every leftover cent goes back to the attendee's wallet automatically after the event.
@@ -15,7 +17,9 @@ Built during the **Dev3pack 2026 Solana Hackathon** (Nov 27–29, 2026) by a thr
 | **Event vault (devnet)** | [`5CYbjrn7qgQphtBRJkacYb7LPERUaMKX1d62JLTn8dPn`](https://explorer.solana.com/address/5CYbjrn7qgQphtBRJkacYb7LPERUaMKX1d62JLTn8dPn?cluster=devnet) |
 | **Test USDC mint (devnet, 6 decimals, no freeze authority)** | [`4tNqQTk1gWkqzZy6D4cwuNbs52G4XCMDi6c2so5ncNus`](https://explorer.solana.com/address/4tNqQTk1gWkqzZy6D4cwuNbs52G4XCMDi6c2so5ncNus?cluster=devnet) |
 | **Stack** | Rust + Anchor 1.2.2 · TypeScript SDK · Next.js on Vercel · Phantom · Solana Pay |
-| **Tests** | 5 Rust unit · 7 SDK · 139 app/API (Vitest) · 13 Anchor integration (local validator) |
+| **Tests** | 5 Rust unit · 7 SDK · 145 app/API (Vitest) · 13 Anchor integration (local validator) |
+
+![TAB App Showcase — Attendee Pass, Offline Stall QR, and Live Event Ledger](docs/assets/tab-showcase-4k.png)
 
 ---
 

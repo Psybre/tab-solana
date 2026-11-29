@@ -48,6 +48,7 @@ describe("i18n dictionaries", () => {
       expect(dict.home.title.length).toBeGreaterThan(5);
       expect(dict.settings.title.length).toBeGreaterThan(3);
       expect(dict.settings.themes.aurora.name.length).toBeGreaterThan(2);
+      expect(dict.settings.themes.light.name.length).toBeGreaterThan(2);
       expect(dict.settings.themes.sunset.name.length).toBeGreaterThan(2);
       expect(dict.settings.themes.mint.name.length).toBeGreaterThan(2);
       expect(dict.settings.themes.contrast.name.length).toBeGreaterThan(2);
