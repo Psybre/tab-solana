@@ -4,12 +4,14 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { EVENT_ADDRESS } from "@/lib/config";
+import { parseUsdc } from "@/lib/usdc";
 import {
   buildEntranceUrl,
   DEFAULT_ENTRANCE_AMOUNT,
+  MAX_DEPOSIT_BASE_UNITS,
 } from "../../api/solana-pay/solana-pay";
 
-const PRESET_AMOUNTS = ["25", "50", "100"] as const;
+const PRESET_AMOUNTS = ["10", "25", "50", "100"] as const;
 const PRODUCTION_ORIGIN = "https://tab-solana.vercel.app";
 
 const subscribeNoop = () => () => {};
@@ -23,13 +25,35 @@ const getClientOrigin = () => {
 };
 const getServerOrigin = () => PRODUCTION_ORIGIN;
 
+function isValidEntranceAmount(raw: string): boolean {
+  const parsed = parseUsdc(raw);
+  return parsed !== null && parsed <= MAX_DEPOSIT_BASE_UNITS;
+}
+
 export function EntranceQrView() {
   const [amount, setAmount] = useState<string>(DEFAULT_ENTRANCE_AMOUNT);
+  const [customDraft, setCustomDraft] = useState<string>(DEFAULT_ENTRANCE_AMOUNT);
   const origin = useSyncExternalStore(
     subscribeNoop,
     getClientOrigin,
     getServerOrigin,
   );
+
+  function selectPreset(preset: string) {
+    setAmount(preset);
+    setCustomDraft(preset);
+  }
+
+  function handleCustomChange(value: string) {
+    setCustomDraft(value);
+    const trimmed = value.trim();
+    if (isValidEntranceAmount(trimmed)) {
+      setAmount(trimmed);
+    }
+  }
+
+  const customInvalid =
+    customDraft.trim() !== "" && !isValidEntranceAmount(customDraft.trim());
 
   // A plain https link, so any camera or Google Lens can open it. It opens the
   // attendee page inside Phantom, which creates the spend key on the phone.
@@ -67,26 +91,59 @@ export function EntranceQrView() {
         </div>
       </header>
 
-      {/* Preset amount selector (hidden on print) */}
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
-        <span className="text-xs font-medium text-white/55">
-          Deposit preset:
-        </span>
-        {PRESET_AMOUNTS.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => setAmount(preset)}
-            aria-pressed={amount === preset}
-            className={`min-h-9 cursor-pointer rounded-full border px-4 font-mono text-xs font-medium transition-all ${
-              amount === preset
-                ? "border-[#14F195]/50 bg-[#14F195]/15 text-[#14F195]"
-                : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/30 hover:text-white"
-            }`}
-          >
-            {preset} USDC
-          </button>
-        ))}
+      {/* Preset + custom amount selector (hidden on print) */}
+      <div className="flex flex-col gap-2 print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-white/55">
+            Deposit amount:
+          </span>
+          {PRESET_AMOUNTS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => selectPreset(preset)}
+              aria-pressed={amount === preset && customDraft.trim() === preset}
+              className={`min-h-9 cursor-pointer rounded-full border px-3.5 font-mono text-xs font-medium transition-all ${
+                amount === preset && customDraft.trim() === preset
+                  ? "border-[#14F195]/50 bg-[#14F195]/15 text-[#14F195]"
+                  : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/30 hover:text-white"
+              }`}
+            >
+              {preset} USDC
+            </button>
+          ))}
+          <div className="relative flex items-center">
+            <label htmlFor="entrance-custom-amount" className="sr-only">
+              Custom amount in USDC
+            </label>
+            <input
+              id="entrance-custom-amount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={customDraft}
+              onChange={(event) => handleCustomChange(event.target.value)}
+              placeholder="Custom"
+              aria-invalid={customInvalid}
+              className={`min-h-9 w-28 rounded-full border bg-black/55 px-3.5 pr-12 font-mono text-xs text-white tabular-nums placeholder:text-white/35 focus:outline-none focus:ring-2 ${
+                customInvalid
+                  ? "border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20"
+                  : "border-white/15 focus:border-[#14F195]/60 focus:ring-[#14F195]/20"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 font-mono text-[10px] font-medium text-white/45"
+            >
+              USDC
+            </span>
+          </div>
+        </div>
+        {customInvalid && (
+          <p className="text-xs text-rose-300">
+            Enter a positive amount up to 1,000 USDC.
+          </p>
+        )}
       </div>
 
       {/* Printable entrance poster card */}
