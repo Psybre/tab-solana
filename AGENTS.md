@@ -19,7 +19,7 @@ TAB: custody-free prepaid payments for events. We start with festivals.
 3. The stall reconnects and claims its vouchers on Solana (`claim_vouchers`); the festival fee is split in the same transaction.
 4. After the event, anyone can call `refund` and the leftover goes back to the attendee's wallet. The organizer can never withdraw attendee balances.
 
-Hackathon requirements: Rust program on **devnet**, public repo, video under 3 minutes, live demo. Deadline: Sunday Nov 29 (exact time to be confirmed by a human).
+Hackathon requirements: Rust program on **devnet**, public repo, video under 3 minutes, live demo. Submission deadline: **Sunday Nov 29, 2026 at 01:00 Costa Rica time (UTC-6), effectively Saturday night**. T09 (local relay) is deferred to the roadmap and is not part of the submission.
 
 ---
 
@@ -274,18 +274,18 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **mer
 | T08 | Browser QA: run every flow on `localhost` and the Vercel preview with `?debug=1` and `?offline=1`, read console errors, log each bug with steps in `docs/avances/` and tell your human | @Psybre | Cursor · Auto (browser tool) | none (`docs/avances/` only) | T11, T12 | bugs logged in `docs/avances/` |
 | T26 | Browser QA (second pass, mobile viewport) with Antigravity's browser agent; attach or link screenshots in the `docs/avances/` entry | @santinofuentesAI | Antigravity · Gemini 4 Neon · Low | none (`docs/avances/` only) | T12 | screenshots logged in `docs/avances/` |
 | H1 | **Human:** two real phones, airplane mode on the stall phone, full demo once | all | — | — | T12, T13 | **Checkpoint Saturday 18:00** passed |
-| T09 | P2, only if H1 passed: `relay/` local WebSocket server; stalls report latest cumulative per tab; stall B rejects a voucher that exceeds the tab's remaining balance | @Psybre | Codex · gpt-6.2-sol · Medium | `relay/`; app hook added by @marcell6449 | H1 | demo: stall B rejects in airplane mode on local Wi-Fi |
+| T09 | **Deferred to the roadmap (not in the submission).** P2, only if H1 passed: `relay/` local WebSocket server; stalls report latest cumulative per tab; stall B rejects a voucher that exceeds the tab's remaining balance | @Psybre | Codex · gpt-6.2-sol · Medium | `relay/`; app hook added by @marcell6449 | H1 | demo: stall B rejects in airplane mode on local Wi-Fi |
 | T27 | README v1: problem, solution, architecture (mermaid), how to run, program ID, tests list, known risks, next steps | @santinofuentesAI | Antigravity · Gemini 4 Hydrogen · Low | `README.md`, `docs/` | T05 | committed on the branch and logged in `docs/avances/` |
 | T28 | Fact-check README and pitch: every claim about Solana has a source or is removed | @Psybre | Grok Bot | `docs/pitch-faq.md` | T27 | findings logged in `docs/avances/` |
 
-### Sunday Nov 29
+### Closing block (originally Sunday Nov 29; now Saturday night, before the 01:00 CR deadline)
 
 | ID | Task | Human | Agent · model · effort | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
-| T30 | Feature freeze at 12:00. Only bug fixes from the `docs/avances/` log | all | each owner's agent · low | — | no demo-blocker bugs left open in `docs/avances/` |
+| T30 | Feature freeze before recording the video (originally Sun 12:00). Only bug fixes from the `docs/avances/` log | all | each owner's agent · low | — | no demo-blocker bugs left open in `docs/avances/` |
 | T31 | Final README + slides outline + video script | @santinofuentesAI | Antigravity · Hydrogen · Low | T30 | committed on the branch and logged in `docs/avances/` |
 | T32 | Final full test run + redeploy + update program ID everywhere | @Psybre | Claude Code · Sonnet · low | T30 | tests green, devnet matches `main` |
-| H2 | **Human:** record the video (< 3 min), record a backup demo video, rehearse the live demo 3 times | all | — | T32 | **Checkpoint 15:00** |
+| H2 | **Human:** record the video (< 3 min), record a backup demo video, rehearse the live demo 3 times | all | — | T32 | **Checkpoint: video uploaded before the 01:00 CR deadline** (originally Sun 15:00) |
 | H3 | **Human:** submit with at least 3 hours to spare | @Psybre | — | H2 | submitted |
 
 ### Parallel lanes (what runs at the same time)
@@ -298,8 +298,8 @@ Times are Costa Rica (UTC-6). "Depends on" means: wait for that task to be **mer
 | Fri night | T06 (Grok Bot) on the T03 branch | — | — |
 | Sat 09:00–13:00 | T07 (Claude Code), T08 (Cursor) | T12 (Claude Code) | T22 (Antigravity) **and** T23 (Cursor) |
 | Sat 13:00–18:00 | T08 (merge own ready branches into `main` as they finish) | T13 (Claude Code) | T24 (Antigravity), T26 |
-| Sat 18:00–22:00 | T09 if green (Codex), T28 (Grok Bot) | app hook for T09, polish | T27 (Antigravity) |
-| Sun | T32, H2, H3 | T30, H2 | T31, T30, H2 |
+| Sat 18:00–22:00 | T09 deferred to roadmap, T28 (Grok Bot) | app hook for T09, polish | T27 (Antigravity) |
+| Sat night (before 01:00 CR Sun) | T32, H2, H3 | T30, H2 | T31, T30, H2 |
 
 ---
 
