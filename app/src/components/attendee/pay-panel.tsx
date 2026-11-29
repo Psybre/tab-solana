@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ResolvedOrder } from "@/lib/attendee/attendee-tab";
 import type { StallPayment } from "@/lib/attendee/attendee-store";
+import type { SpendGuardViolation } from "@/lib/attendee/spend-guard";
 import { serializeVoucher, type VoucherPayload } from "@/lib/qr-payloads";
 import { formatUsdc } from "@/lib/usdc";
 import { Button } from "../button";
@@ -38,6 +39,8 @@ interface PayPanelProps {
   onOrder: (payload: string) => Promise<ResolvedOrder>;
   onConfirm: (resolved: ResolvedOrder) => ShownVoucher;
   onShowAgain: (payment: StallPayment) => ShownVoucher;
+  /** Optional local Spend Guard check evaluated before signing a voucher. */
+  checkGuard?: (resolved: ResolvedOrder) => SpendGuardViolation | null;
 }
 
 export function PayPanel({
@@ -45,6 +48,7 @@ export function PayPanel({
   onOrder,
   onConfirm,
   onShowAgain,
+  checkGuard,
 }: PayPanelProps) {
   // An order QR scanned with the phone camera opens /attendee?order=<json>.
   const [linkedOrder] = useState(orderFromUrl);
@@ -52,7 +56,11 @@ export function PayPanel({
     linkedOrder ? { name: "checking" } : { name: "idle" },
   );
   const [error, setError] = useState<string | null>(null);
-  const goHome = () => setStep({ name: "idle" });
+  const [overrideGuard, setOverrideGuard] = useState(false);
+  const goHome = () => {
+    setOverrideGuard(false);
+    setStep({ name: "idle" });
+  };
   const checkLinkedOrder = useEffectEvent((payload: string) => {
     onOrder(payload).then(
       (resolved) => setStep({ name: "confirm", resolved }),
@@ -104,6 +112,8 @@ export function PayPanel({
 
   if (step.name === "confirm") {
     const { order, verified } = step.resolved;
+    const violation = checkGuard ? checkGuard(step.resolved) : null;
+    const blocked = violation !== null && !overrideGuard;
     return (
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-semibold">
@@ -115,7 +125,23 @@ export function PayPanel({
             checked.
           </Notice>
         )}
-        <Button onClick={() => handleConfirm(step.resolved)}>Confirm</Button>
+        {violation && (
+          <Notice tone="error">{violation.message}</Notice>
+        )}
+        <Button
+          disabled={blocked}
+          onClick={() => handleConfirm(step.resolved)}
+        >
+          {blocked ? "Blocked by Spend Guard" : "Confirm"}
+        </Button>
+        {blocked && (
+          <Button
+            variant="secondary"
+            onClick={() => setOverrideGuard(true)}
+          >
+            Unlock this payment anyway
+          </Button>
+        )}
         <Button variant="secondary" onClick={goHome}>
           Cancel
         </Button>
